@@ -221,7 +221,7 @@ window.ProspectFlow.Notification = {
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'btn-close';
-        close.setAttribute('data-bs-dismiss', 'toast');
+        close.dataset.bsDismiss = 'toast';
         close.setAttribute('aria-label', this.labels().close);
         close.addEventListener('click', () => this.setRead(notification.id));
 
