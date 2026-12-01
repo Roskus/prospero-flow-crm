@@ -38,4 +38,34 @@ class LeadImportSaveControllerTest extends TestCase
         $this->assertEquals('1111111111', $lead->phone);
         $this->assertSame('us', $lead->country_id);
     }
+
+    #[Test]
+    public function it_normalizes_the_imported_values(): void
+    {
+        $csv = "name;phone;email2;country_id;website;tags;dob;industry_id;company_id\n"
+            ."Full Corp;(555) 123-4567;second@example.com; ES ;https://example.com/;one, two;1990-02-20;;999999\n"
+            ."Bare Corp;;;Spain;;;;;\n"
+            .";555;;;;;;;\n";
+
+        $response = $this->post('lead/import/save', ['upload' => UploadedFile::fake()->createWithContent('leads.csv', $csv)]);
+
+        $response->assertRedirect('/lead');
+        $response->assertSessionHas('count', 2);
+
+        $full = Lead::where('name', 'Full Corp')->firstOrFail();
+        $this->assertSame('5551234567', $full->phone);
+        $this->assertSame('second@example.com', $full->email2);
+        $this->assertSame('es', $full->country_id);
+        $this->assertSame('https://example.com', $full->website);
+        $this->assertSame(['one', 'two'], $full->tags);
+        $this->assertStringStartsWith('1990-02-20', (string) $full->dob);
+        $this->assertSame(auth()->user()->company_id, $full->company_id);
+        $this->assertSame(auth()->id(), $full->seller_id);
+
+        $bare = Lead::where('name', 'Bare Corp')->firstOrFail();
+        $this->assertNull($bare->email2);
+        $this->assertNull($bare->dob);
+        $this->assertNull($bare->industry_id);
+        $this->assertSame([''], $bare->tags);
+    }
 }
