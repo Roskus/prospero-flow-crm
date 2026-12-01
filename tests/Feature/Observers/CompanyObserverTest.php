@@ -7,7 +7,6 @@ namespace Tests\Feature\Observers;
 use App\Models\Company;
 use App\Models\User;
 use App\Services\CompanyAccessService;
-use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -66,8 +65,9 @@ class CompanyObserverTest extends TestCase
         $this->actingAs($user);
         $company->delete();
 
+        $sessionKey = $this->app['auth']->guard('web')->getName();
         $this->app['auth']->forgetGuards();
-        $response = $this->withSession(['login_web_'.sha1(SessionGuard::class) => $user->id])->get('/user');
+        $response = $this->withSession([$sessionKey => $user->id])->get('/user');
 
         $response->assertRedirect(route('login'));
     }

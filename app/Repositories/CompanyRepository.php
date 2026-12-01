@@ -17,17 +17,17 @@ class CompanyRepository
             $company = Company::withTrashed()->findOrFail($data['id']);
         }
         $company->name = $data['name'];
-        $company->business_name = ! empty($data['business_name']) ? $data['business_name'] : null;
-        $company->vat = ! empty($data['vat']) ? $data['vat'] : null;
-        $company->registration_number = ! empty($data['registration_number']) ? $data['registration_number'] : null;
+        $company->business_name = $data['business_name'] ?? null;
+        $company->vat = $data['vat'] ?? null;
+        $company->registration_number = $data['registration_number'] ?? null;
         $company->signature_html = ! empty($data['signature_html'])
             ? strip_tags($data['signature_html'], '<a><b><strong><i><em><u><br><p><div><span><ul><ol><li><img>')
             : null;
-        $company->phone = ! empty($data['phone']) ? $data['phone'] : null;
-        $company->email = ! empty($data['email']) ? $data['email'] : null;
+        $company->phone = $data['phone'] ?? null;
+        $company->email = $data['email'] ?? null;
         $company->address = $company->address->merge($data);
-        $company->currency = ! empty($data['currency']) ? $data['currency'] : null;
-        $company->website = ! empty($data['website']) ? $data['website'] : null;
+        $company->currency = $data['currency'] ?? null;
+        $company->website = $data['website'] ?? null;
         $company->last_order_number = (int) ($data['last_order_number'] ?? $company->last_order_number ?? 0);
         $company->inactivity_lock_time = (int) ($data['inactivity_lock_time'] ?? $company->inactivity_lock_time ?? config('session.inactivity_lock_time', 20));
         $company->vacation_days_per_year = (int) ($data['vacation_days_per_year'] ?? $company->vacation_days_per_year ?? 20);
