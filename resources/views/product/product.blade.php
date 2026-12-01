@@ -61,7 +61,8 @@
                     <label for="weight" class="label-control">{{ __('Weight') }}</label>
                     <div class="input-group">
                         <input type="number" name="weight" id="weight" value="{{ old('weight', $product->weight) }}" step="0.001" min="0" class="form-control">
-                        <select name="weight_unit" id="weight_unit" class="form-select" aria-label="{{ __('Weight unit') }}" style="max-width: 6rem;">
+                        <label for="weight_unit" class="visually-hidden">{{ __('Weight unit') }}</label>
+                        <select name="weight_unit" id="weight_unit" class="form-select" style="max-width: 6rem;">
                             @foreach(\App\Enums\WeightUnit::cases() as $weightUnit)
                                 <option value="{{ $weightUnit->value }}" @selected(old('weight_unit', $product->weight_unit ?? \App\Enums\WeightUnit::Gram->value) === $weightUnit->value)>{{ $weightUnit->value }}</option>
                             @endforeach
@@ -72,7 +73,8 @@
                     <label for="volume" class="label-control">{{ __('Volume') }}</label>
                     <div class="input-group">
                         <input type="number" name="volume" id="volume" value="{{ old('volume', $product->volume) }}" step="0.001" min="0" class="form-control">
-                        <select name="volume_unit" id="volume_unit" class="form-select" aria-label="{{ __('Volume unit') }}" style="max-width: 6rem;">
+                        <label for="volume_unit" class="visually-hidden">{{ __('Volume unit') }}</label>
+                        <select name="volume_unit" id="volume_unit" class="form-select" style="max-width: 6rem;">
                             @foreach(\App\Enums\VolumeUnit::cases() as $volumeUnit)
                                 <option value="{{ $volumeUnit->value }}" @selected(old('volume_unit', $product->volume_unit ?? \App\Enums\VolumeUnit::Milliliter->value) === $volumeUnit->value)>{{ $volumeUnit->value }}</option>
                             @endforeach
@@ -83,7 +85,8 @@
                     <label for="dimensions" class="label-control">{{ __('Dimensions') }}</label>
                     <div class="input-group">
                         <input type="text" name="dimensions" id="dimensions" value="{{ old('dimensions', $product->dimensions) }}" maxlength="100" placeholder="{{ __('L x W x H') }}" class="form-control">
-                        <select name="dimension_unit" id="dimension_unit" class="form-select" aria-label="{{ __('Dimension unit') }}" style="max-width: 6rem;">
+                        <label for="dimension_unit" class="visually-hidden">{{ __('Dimension unit') }}</label>
+                        <select name="dimension_unit" id="dimension_unit" class="form-select" style="max-width: 6rem;">
                             @foreach(\App\Enums\DimensionUnit::cases() as $dimensionUnit)
                                 <option value="{{ $dimensionUnit->value }}" @selected(old('dimension_unit', $product->dimension_unit ?? \App\Enums\DimensionUnit::Millimeter->value) === $dimensionUnit->value)>{{ $dimensionUnit->value }}</option>
                             @endforeach

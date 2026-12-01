@@ -19,7 +19,8 @@
                     <input type="search" name="search" id="search" value="{{ request('search') }}" placeholder="{{ $isVehicle ? __('Code, name, plate...') : __('Code, name, hostname, IMEI, number...') }}" class="form-control">
                 </div>
                 <div class="col-md-2">
-                    <select name="type" class="form-select" aria-label="{{ __('Type') }}">
+                    <label for="type" class="visually-hidden">{{ __('Type') }}</label>
+                    <select name="type" id="type" class="form-select">
                         <option value="">{{ __('All types') }}</option>
                         @foreach(\App\Enums\AssetType::forCategory($category) as $type)
                             <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
@@ -27,7 +28,8 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <select name="status" class="form-select" aria-label="{{ __('Status') }}">
+                    <label for="status" class="visually-hidden">{{ __('Status') }}</label>
+                    <select name="status" id="status" class="form-select">
                         <option value="">{{ __('Active') }}</option>
                         @foreach(\App\Enums\AssetStatus::cases() as $status)
                             <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
@@ -35,7 +37,8 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <select name="branch_id" class="form-select" aria-label="{{ __('Branch') }}">
+                    <label for="branch_id" class="visually-hidden">{{ __('Branch') }}</label>
+                    <select name="branch_id" id="branch_id" class="form-select">
                         <option value="">{{ __('All branches') }}</option>
                         @foreach($branches as $branch)
                             <option value="{{ $branch->id }}" @selected((int) request('branch_id') === $branch->id)>{{ $branch->name }}</option>
@@ -43,7 +46,8 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <select name="user_id" class="form-select" aria-label="{{ __('Assigned to') }}">
+                    <label for="user_id" class="visually-hidden">{{ __('Assigned to') }}</label>
+                    <select name="user_id" id="user_id" class="form-select">
                         <option value="">{{ __('Any holder') }}</option>
                         @foreach($users as $holder)
                             <option value="{{ $holder->id }}" @selected((int) request('user_id') === $holder->id)>{{ $holder->first_name }} {{ $holder->last_name }}</option>
