@@ -37,4 +37,45 @@ class CustomerImportSaveControllerTest extends TestCase
         $this->assertEquals('John Doe Corp.', $customer->business_name);
         $this->assertEquals('1111111111', $customer->phone);
     }
+
+    #[Test]
+    public function it_normalizes_the_imported_values(): void
+    {
+        $csv = "name;phone;email2;country_id;website;tags;dob;industry_id;company_id\n"
+            ."Full Corp;(555) 123-4567;second@example.com; ES ;https://example.com/;one, ,two,;1990-02-20;;999999\n"
+            ."Bare Corp;;;Spain;;;;;\n"
+            .";555;;;;;;;\n";
+
+        $response = $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)]);
+
+        $response->assertRedirect('/customer');
+        $response->assertSessionHas('count', 2);
+
+        $full = Customer::where('name', 'Full Corp')->firstOrFail();
+        $this->assertSame('5551234567', $full->phone);
+        $this->assertSame('second@example.com', $full->email2);
+        $this->assertSame('es', $full->country_id);
+        $this->assertSame('https://example.com', $full->website);
+        $this->assertSame(['one', 'two'], $full->tags);
+        $this->assertStringStartsWith('1990-02-20', (string) $full->dob);
+        $this->assertSame(auth()->user()->company_id, $full->company_id);
+        $this->assertSame(auth()->id(), $full->seller_id);
+
+        $bare = Customer::where('name', 'Bare Corp')->firstOrFail();
+        $this->assertNull($bare->email2);
+        $this->assertNull($bare->dob);
+        $this->assertNull($bare->industry_id);
+        $this->assertNull($bare->tags);
+    }
+
+    #[Test]
+    public function it_replaces_line_breaks_in_the_imported_notes(): void
+    {
+        $csv = "name;country_id;notes\nNoted Corp;es;\"first\nsecond\"\n";
+
+        $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)])
+            ->assertRedirect('/customer');
+
+        $this->assertSame('first-second', Customer::where('name', 'Noted Corp')->firstOrFail()->notes);
+    }
 }

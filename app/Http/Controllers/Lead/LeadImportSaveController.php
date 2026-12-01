@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Lead;
 use App\Http\Controllers\MainController;
 use App\Http\Requests\ImportRequest;
 use App\Models\Lead;
+use App\Traits\HasImportColumns;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -15,19 +16,9 @@ use Illuminate\Support\Facades\Log;
 
 class LeadImportSaveController extends MainController
 {
+    use HasImportColumns;
+
     private const string LEAD_REDIRECT_URL = '/lead';
-
-    private const array SKIP_COLUMNS = [
-        'id', 'company_id', 'seller_id', 'source_id',
-        'created_at', 'updated_at',
-        'created_by', 'updated_by', 'deleted_by', 'deleted_at',
-        'latitude', 'longitude', 'opt_in',
-        'phone_verified', 'phone2_verified', 'mobile_verified', 'email_verified', 'website_verified',
-    ];
-
-    private const array DATE_COLUMNS = [
-        'dob', 'schedule_contact',
-    ];
 
     /**
      * @return Application|RedirectResponse|Redirector
@@ -137,8 +128,12 @@ class LeadImportSaveController extends MainController
                 continue;
             }
 
-            if ($column === 'tags' && is_string($value)) {
-                $value = array_map('trim', explode(',', $value));
+            if ($column === 'tags') {
+                $value = array_values(array_filter(array_map('trim', explode(',', $value)), fn (string $tag): bool => $tag !== ''));
+
+                if ($value === []) {
+                    continue;
+                }
             }
 
             if (in_array($column, self::DATE_COLUMNS, true) && empty($value)) {
