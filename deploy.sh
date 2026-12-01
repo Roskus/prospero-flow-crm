@@ -2,7 +2,7 @@
 # Stop on first error so a failed step never leaves a half-deployed release
 set -euo pipefail
 
-if [ "$(id -u)" -eq 0 ]; then
+if [[ "$(id -u)" -eq 0 ]]; then
     echo "Do not run deploy.sh as root, run it as the user that owns the code (deploy, in the www-data group)." >&2
     exit 1
 fi
@@ -12,7 +12,7 @@ WRITABLE_PATHS=(storage bootstrap/cache)
 
 # Interactive runs may ask for the sudo password; non-interactive runs (CI/CD)
 # fail fast instead of hanging when passwordless sudo is not configured.
-if [ -t 0 ]; then
+if [[ -t 0 ]]; then
     SUDO=(sudo)
 else
     SUDO=(sudo -n)
@@ -32,7 +32,7 @@ install_binary() {
     local source=$1
     local target="/usr/local/bin/$(basename "$source")"
 
-    if cmp -s "$source" "$target" && [ -x "$target" ]; then
+    if cmp -s "$source" "$target" && [[ -x "$target" ]]; then
         return 0
     fi
 
@@ -41,7 +41,7 @@ install_binary() {
 
 # Update branch. The GitHub Actions deploy updates the code itself, with a temporary
 # token and to the exact commit that passed the tests, and sets SKIP_GIT_PULL=1.
-if [ "${SKIP_GIT_PULL:-0}" != "1" ]; then
+if [[ "${SKIP_GIT_PULL:-0}" != "1" ]]; then
     git fetch
     git pull origin main
 fi
@@ -70,7 +70,7 @@ php artisan l5-swagger:generate
 # they are fixed with sudo; the CI deploy only warns, so the deploy user needs no root shell
 # (the setgid directories and 0664 logs already give the www-data group write access).
 if ! fix_writable_permissions "${WRITABLE_PATHS[@]}" 2>/dev/null; then
-    if [ -t 0 ]; then
+    if [[ -t 0 ]]; then
         echo "Some files in ${WRITABLE_PATHS[*]} belong to another user, fixing them with sudo..."
         sudo bash -c "WEB_GROUP=$WEB_GROUP; $(declare -f fix_writable_permissions); fix_writable_permissions ${WRITABLE_PATHS[*]}"
     else
