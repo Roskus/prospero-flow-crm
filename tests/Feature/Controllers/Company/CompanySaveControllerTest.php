@@ -56,6 +56,31 @@ class CompanySaveControllerTest extends TestCase
     }
 
     #[Test]
+    public function it_saves_empty_optional_fields_as_null(): void
+    {
+        $emptyFields = ['business_name', 'vat', 'registration_number', 'phone', 'email', 'website'];
+        $company = Company::factory()->create([
+            'business_name' => 'Old Business Name',
+            'vat' => 'ESX1234567X',
+            'registration_number' => '123456',
+            'phone' => '+34600000000',
+            'email' => 'old@example.com',
+            'website' => 'https://old.example.com',
+        ]);
+
+        $response = $this->post('/company/save', [
+            'id' => $company->id,
+            'name' => 'Empty Fields Company',
+            'currency' => 'EUR',
+            ...array_fill_keys($emptyFields, ''),
+        ]);
+
+        $response->assertRedirect('/company');
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('company', ['id' => $company->id, 'name' => 'Empty Fields Company', ...array_fill_keys($emptyFields, null)]);
+    }
+
+    #[Test]
     public function it_can_save_a_deleted_company(): void
     {
         $company = Company::factory()->create();
