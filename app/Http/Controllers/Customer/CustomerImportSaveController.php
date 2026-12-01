@@ -127,10 +127,9 @@ class CustomerImportSaveController extends MainController
             }
 
             if ($column === 'tags') {
-                if (is_string($value)) {
-                    $value = array_map('trim', explode(',', $value));
-                }
-                if (empty($value) || $value === ['']) {
+                $value = array_values(array_filter(array_map('trim', explode(',', $value)), fn (string $tag): bool => $tag !== ''));
+
+                if ($value === []) {
                     continue;
                 }
             }

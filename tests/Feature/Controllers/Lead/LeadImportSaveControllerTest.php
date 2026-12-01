@@ -43,7 +43,7 @@ class LeadImportSaveControllerTest extends TestCase
     public function it_normalizes_the_imported_values(): void
     {
         $csv = "name;phone;email2;country_id;website;tags;dob;industry_id;company_id\n"
-            ."Full Corp;(555) 123-4567;second@example.com; ES ;https://example.com/;one, two;1990-02-20;;999999\n"
+            ."Full Corp;(555) 123-4567;second@example.com; ES ;https://example.com/;one, ,two,;1990-02-20;;999999\n"
             ."Bare Corp;;;Spain;;;;;\n"
             .";555;;;;;;;\n";
 
@@ -66,6 +66,6 @@ class LeadImportSaveControllerTest extends TestCase
         $this->assertNull($bare->email2);
         $this->assertNull($bare->dob);
         $this->assertNull($bare->industry_id);
-        $this->assertSame([''], $bare->tags);
+        $this->assertNull($bare->tags);
     }
 }

@@ -128,8 +128,12 @@ class LeadImportSaveController extends MainController
                 continue;
             }
 
-            if ($column === 'tags' && is_string($value)) {
-                $value = array_map('trim', explode(',', $value));
+            if ($column === 'tags') {
+                $value = array_values(array_filter(array_map('trim', explode(',', $value)), fn (string $tag): bool => $tag !== ''));
+
+                if ($value === []) {
+                    continue;
+                }
             }
 
             if (in_array($column, self::DATE_COLUMNS, true) && empty($value)) {
