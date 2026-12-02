@@ -27,7 +27,7 @@ class LeadUpdateControllerTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<option value="fr"\s+selected="selected"\s*>/', $response->getContent());
         $this->assertMatchesRegularExpression('/<select name="industry_id"[^>]*data-tom-select/', $response->getContent());
         $this->assertMatchesRegularExpression('/<select name="seller_id"[^>]*data-tom-select/', $response->getContent());
-        $response->assertSee('tom-select@2.4.3', false);
+        $response->assertSee('tom-select.complete.min.js', false);
     }
 
     #[Test]
