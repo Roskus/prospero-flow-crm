@@ -28,7 +28,7 @@ class CustomerUpdateControllerTest extends TestCase
         $this->assertMatchesRegularExpression('/<select name="seller_id"[^>]*data-tom-select/', $content);
         $this->assertMatchesRegularExpression('/<option value="es"\\s+selected="selected"\\s*>/', $content);
         $this->assertMatchesRegularExpression('/<option value="'.$this->user->id.'"\\s+selected="selected"\\s*>/', $content);
-        $response->assertSee('tom-select@2.4.3', false);
+        $response->assertSee('tom-select.complete.min.js', false);
     }
 
     #[Test]

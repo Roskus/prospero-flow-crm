@@ -26,6 +26,7 @@ class LayoutAssetIntegrityTest extends TestCase
             'basic' => ['layouts/basic.blade.php'],
             'print' => ['layouts/print.blade.php'],
             'html editor' => ['components/html_editor.blade.php'],
+            'tom select' => ['components/tom_select.blade.php'],
         ];
     }
 

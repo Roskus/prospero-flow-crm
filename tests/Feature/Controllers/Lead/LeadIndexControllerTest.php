@@ -59,7 +59,7 @@ class LeadIndexControllerTest extends TestCase
         $response->assertDontSee($frenchLead->name);
         $this->assertMatchesRegularExpression('/<select name="country_id"[^>]*data-tom-select/', $response->getContent());
         $this->assertMatchesRegularExpression('/<option value="es"\s+selected="selected"\s*>/', $response->getContent());
-        $response->assertSee('tom-select@2.4.3', false);
+        $response->assertSee('tom-select.complete.min.js', false);
         $response->assertSee('clear_button', false);
     }
 

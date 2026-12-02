@@ -84,7 +84,7 @@ class CompanyUpdateControllerTest extends TestCase
         $response->assertOk();
         $this->assertMatchesRegularExpression('/<select name="country_id"[^>]*data-tom-select[^>]*required/', $response->getContent());
         $this->assertMatchesRegularExpression('/<option value="pa"\s+selected="selected"\s*>/', $response->getContent());
-        $response->assertSee('tom-select@2.4.3', false);
+        $response->assertSee('tom-select.complete.min.js', false);
     }
 
     #[Test]
