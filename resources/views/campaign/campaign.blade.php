@@ -138,7 +138,7 @@
             </form>
         </div><!--card-body-->
     </div><!--card-->
-    @include('html_editor', ['id' => 'body', 'placeholder' => 'Email body message'])
+    @include('components.html_editor', ['id' => 'body', 'placeholder' => 'Email body message'])
     <script src="https://cdn.jsdelivr.net/npm/@yaireo/tagify"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@yaireo/tagify/dist/tagify.css">
     <script>

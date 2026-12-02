@@ -25,7 +25,20 @@ class LayoutAssetIntegrityTest extends TestCase
             'app' => ['layouts/app.blade.php'],
             'basic' => ['layouts/basic.blade.php'],
             'print' => ['layouts/print.blade.php'],
+            'html editor' => ['components/html_editor.blade.php'],
         ];
+    }
+
+    #[Test]
+    public function no_view_loads_the_commercial_ckeditor_cdn(): void
+    {
+        $views = collect(File::allFiles(resource_path('views')))
+            ->filter(fn ($file): bool => str_contains($file->getContents(), 'cdn.ckeditor.com'))
+            ->map(fn ($file): string => $file->getRelativePathname())
+            ->values()
+            ->all();
+
+        $this->assertSame([], $views);
     }
 
     #[Test]

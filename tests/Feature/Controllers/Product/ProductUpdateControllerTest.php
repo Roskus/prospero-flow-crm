@@ -37,6 +37,21 @@ class ProductUpdateControllerTest extends TestCase
     }
 
     #[Test]
+    public function the_description_uses_the_shared_editor_with_the_simple_toolbar(): void
+    {
+        $product = Product::factory()->create(['company_id' => $this->user->company_id]);
+
+        $response = $this->get('/product/update/'.$product->id);
+
+        $response->assertOk();
+        $response->assertSee('ckeditor5@49.2.0/dist/browser/ckeditor5.umd.js', false);
+        $response->assertSee('document.getElementById("description")', false);
+        $response->assertSee("'insertTable', 'blockQuote'", false);
+        $response->assertDontSee("'sourceEditing'", false);
+        $response->assertDontSee('cdn.ckeditor.com', false);
+    }
+
+    #[Test]
     public function the_new_product_form_has_no_category_or_brand_selected(): void
     {
         Category::factory()->create(['company_id' => $this->user->company_id]);
