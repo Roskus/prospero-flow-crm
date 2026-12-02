@@ -7,7 +7,21 @@
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ckeditor5@49.2.0/dist/browser/ckeditor5.css" integrity="sha384-9RaVG8fjTAXsLD7tnWk5cQ97QdszqU7ijKPWkgpUTztXNq7mcMCiq5ocl3SolBnc" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/ckeditor5@49.2.0/dist/browser/ckeditor5.umd.js" integrity="sha384-44hSdn9OEsjZ+qzS7j9BuVjSr6RT4ZygC64PVAXOn5hIek3eZngeCCsYo9InPAgA" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/ckeditor5@49.2.0/dist/translations/es.umd.js" integrity="sha384-j9VVn//Ts+3dSRFmNwSzI+70+Hs7EdzGhLeB9VZt+ciH41P/Byzp9Df83X0kkyJN" crossorigin="anonymous"></script>
+{{-- CKEditor applies any loaded translation, so only the file of the app locale is loaded (es-ES and es-MX use es). English needs none. --}}
+@php
+    $editorTranslationHashes = [
+        'de' => 'gGlry97t9SjCNvooV2zF30ET72lbCHPgtP5LBj+cpd1pzPyq8IFlpCC8s9tDQfZ5',
+        'es' => 'j9VVn//Ts+3dSRFmNwSzI+70+Hs7EdzGhLeB9VZt+ciH41P/Byzp9Df83X0kkyJN',
+        'fr' => 'Xw+yd2/awZ1Jj+Uf6SFFFMgGIuf++gPmObyyi9aDCcu6kRE4dCFVHygYktoKkcYx',
+        'it' => 'f/k2Gq/no0pDmvNSbGJK7wAF7+zp9H43cQpfJoNnlkPAGbbNtoTWe6a9iYZXHpL/',
+        'pt' => 'wlNCpQM5GZgZ+p25f2BXm1FijwzrmYXJrfsh9mkx5dD5AQp3H1oS3X75BkDgMDet',
+    ];
+    $editorLanguage = strtolower(explode('-', app()->getLocale())[0]);
+    $hasEditorTranslation = array_key_exists($editorLanguage, $editorTranslationHashes);
+@endphp
+@if($hasEditorTranslation)
+<script src="https://cdn.jsdelivr.net/npm/ckeditor5@49.2.0/dist/translations/{{ $editorLanguage }}.umd.js" integrity="sha384-{{ $editorTranslationHashes[$editorLanguage] }}" crossorigin="anonymous"></script>
+@endif
 
 <script>
     window.editor;
@@ -21,6 +35,9 @@
             SourceEditing, SpecialCharacters, SpecialCharactersEssentials, Strikethrough, Subscript, Superscript, Table,
             TableToolbar, TextPartLanguage, TodoList, Underline
         } = CKEDITOR;
+        // The simple editor does not load raw HTML features, so stored embed markup is never previewed or executed.
+        const isSimpleEditor = {{ ($editorType ?? null) === 'simple' ? 'true' : 'false' }};
+        const rawHtmlPlugins = [HtmlEmbed, SourceEditing];
 
         ClassicEditor.create(document.getElementById("{{ $id }}"), {
             // Open source (GPL) distribution loaded from npm; the ckeditor.com CDN requires a commercial key.
@@ -32,9 +49,11 @@
                 Italic, Link, List, ListProperties, MediaEmbed, Mention, PageBreak, Paragraph, PasteFromOffice, RemoveFormat,
                 SourceEditing, SpecialCharacters, SpecialCharactersEssentials, Strikethrough, Subscript, Superscript, Table,
                 TableToolbar, TextPartLanguage, TodoList, Underline
-            ],
+            ].filter(plugin => ! isSimpleEditor || ! rawHtmlPlugins.includes(plugin)),
+            @if($hasEditorTranslation)
             translations: [CKEDITOR_TRANSLATIONS],
-            language: '{{ app()->getLocale() === 'es' ? 'es' : 'en' }}',
+            @endif
+            language: '{{ $hasEditorTranslation ? $editorLanguage : 'en' }}',
             // https://ckeditor.com/docs/ckeditor5/latest/features/toolbar/toolbar.html#extended-toolbar-configuration-format
             toolbar: {
                 items: [
@@ -129,10 +148,10 @@
                     }
                 ]
             },
-            // Be careful with enabling previews
+            // Previews would run the stored embed HTML without sanitizing it, so the embed shows its source instead.
             // https://ckeditor.com/docs/ckeditor5/latest/features/html-embed.html#content-previews
             htmlEmbed: {
-                showPreviews: true
+                showPreviews: false
             },
             // https://ckeditor.com/docs/ckeditor5/latest/features/link.html#custom-link-attributes-decorators
             link: {
