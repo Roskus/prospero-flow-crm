@@ -106,5 +106,5 @@
     <!--./modal-->
     @endisset
 
-    @include('html_editor', ['id' => 'body', 'placeholder' => 'Email body message'])
+    @include('components.html_editor', ['id' => 'body', 'placeholder' => 'Email body message'])
 @endsection

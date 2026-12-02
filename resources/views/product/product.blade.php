@@ -146,12 +146,5 @@
         </form>
     </div>
 </div>
-<script src="https://cdn.ckeditor.com/ckeditor5/35.3.2/classic/ckeditor.js"></script>
-<!-- spanish translation -->
-<script src="https://cdn.ckeditor.com/ckeditor5/35.3.2/classic/translations/es.js"></script>
-<script>
-    ClassicEditor.create(document.getElementById("description"), {
-
-    });
-</script>
+@include('components.html_editor', ['id' => 'description', 'placeholder' => 'Description', 'editorType' => 'simple'])
 @endsection

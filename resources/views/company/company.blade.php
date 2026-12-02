@@ -229,6 +229,6 @@
     {{ csrf_field() }}
     </form>
     @push('scripts')
-        @include('html_editor', ['id' => 'signature_html', 'placeholder' => 'Email signature'])
+        @include('components.html_editor', ['id' => 'signature_html', 'placeholder' => 'Email signature'])
     @endpush
 @endsection
