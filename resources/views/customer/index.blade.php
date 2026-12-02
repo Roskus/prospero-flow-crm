@@ -47,44 +47,44 @@
             <table class="table table-striped table-bordered table-hover table-sm">
             <thead>
             <tr>
-                <th>#ID</th>
-                <th>{{ __('External ID') }}</th>
-                <th>
+                <th scope="col">#ID</th>
+                <th scope="col">{{ __('External ID') }}</th>
+                <th scope="col">
                     <a href="{{ request()->fullUrlWithQuery(['order_by' => 'name']) }}"
                        class="link-secondary link-underline-opacity-25 link-underline-opacity-100-hover">
                     {{ __('Name') }}
                     </a>
                 </th>
-                <th>{{ __('Business name') }}</th>
-                <th>{{ __('Phone') }}</th>
-                <th>{{ __('Mobile') }}</th>
-                <th>Email</th>
-                <th>{{ __('Website') }}</th>
-                <th>{{ __('Country') }}</th>
-                <th>{{ __('Province') }}</th>
-                <th class="d-none d-sm-table-cell">Social</th>
-                <th class="text-center d-none d-sm-table-cell">
+                <th scope="col">{{ __('Business name') }}</th>
+                <th scope="col">{{ __('Phone') }}</th>
+                <th scope="col">{{ __('Mobile') }}</th>
+                <th scope="col">Email</th>
+                <th scope="col">{{ __('Website') }}</th>
+                <th scope="col">{{ __('Country') }}</th>
+                <th scope="col">{{ __('Province') }}</th>
+                <th scope="col" class="d-none d-sm-table-cell">Social</th>
+                <th scope="col" class="text-center d-none d-sm-table-cell">
                     <a href="{{ request()->fullUrlWithQuery(['order_by' => 'industry_id']) }}"
                        class="link-secondary link-underline-opacity-25 link-underline-opacity-100-hover">
                         {{ __('Industry') }}
                     </a>
                 </th>
-                <th class="text-center">{{ __('Seller') }}</th>
-                <th class="text-center d-none d-sm-table-cell">{{ __('Tags') }}</th>
-                <th class="d-none d-sm-table-cell">{{ __('Status') }}</th>
-                <th class="d-none d-sm-table-cell">
+                <th scope="col" class="text-center">{{ __('Seller') }}</th>
+                <th scope="col" class="text-center d-none d-sm-table-cell">{{ __('Tags') }}</th>
+                <th scope="col" class="d-none d-sm-table-cell">{{ __('Status') }}</th>
+                <th scope="col" class="d-none d-sm-table-cell">
                     <a href="{{ request()->fullUrlWithQuery(['order_by' => 'created_at']) }}"
                        class="link-secondary link-underline-opacity-25 link-underline-opacity-100-hover">
                         {{ __('Created at') }}
                     </a>
                 </th>
-                <th class="d-none d-sm-table-cell">
+                <th scope="col" class="d-none d-sm-table-cell">
                     <a href="{{ request()->fullUrlWithQuery(['order_by' => 'updated_at']) }}"
                        class="link-secondary link-underline-opacity-25 link-underline-opacity-100-hover">
                         {{ __('Updated at') }}
                     </a>
                 </th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

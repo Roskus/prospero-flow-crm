@@ -10,19 +10,19 @@
     <table style="margin-bottom: 30px">
         <tbody>
             <tr>
-                <th>{{ __('From') }}:</th>
+                <th scope="row">{{ __('From') }}:</th>
                 <td><strong>{{ $email->from }}</strong></td>
             </tr>
             <tr>
-                <th>{{ __('To') }}:</th>
+                <th scope="row">{{ __('To') }}:</th>
                 <td><strong>{{ $email->to }}</strong></td>
             </tr>
             <tr>
-                <th>{{ __('Subject') }}:</th>
+                <th scope="row">{{ __('Subject') }}:</th>
                 <td><strong>{{ $email->subject }}</strong></td>
             </tr>
             <tr>
-                <th>{{ __('Opened') }}:</th>
+                <th scope="row">{{ __('Opened') }}:</th>
                 <td>{{ $email->opened_at?->format('d/m/Y H:i') ?? '—' }}</td>
             </tr>
         </tbody>

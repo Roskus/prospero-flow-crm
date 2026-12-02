@@ -18,14 +18,14 @@
                 <table class="table table-striped table-hover align-middle mb-0" id="email-report">
                     <thead>
                     <tr>
-                        <th>{{ __('Campaign') }}</th>
-                        <th>{{ __('Sent at') }}</th>
-                        <th class="text-end">{{ __('Emails sent') }}</th>
-                        <th class="text-end">{{ __('Delivered') }}</th>
-                        <th class="text-end">{{ __('Opens') }}</th>
-                        <th class="text-end">{{ __('Bounced') }}</th>
-                        <th class="text-end">{{ __('Open rate') }}</th>
-                        <th class="text-end">{{ __('Bounce rate') }}</th>
+                        <th scope="col">{{ __('Campaign') }}</th>
+                        <th scope="col">{{ __('Sent at') }}</th>
+                        <th scope="col" class="text-end">{{ __('Emails sent') }}</th>
+                        <th scope="col" class="text-end">{{ __('Delivered') }}</th>
+                        <th scope="col" class="text-end">{{ __('Opens') }}</th>
+                        <th scope="col" class="text-end">{{ __('Bounced') }}</th>
+                        <th scope="col" class="text-end">{{ __('Open rate') }}</th>
+                        <th scope="col" class="text-end">{{ __('Bounce rate') }}</th>
                     </tr>
                     </thead>
                     <tbody>

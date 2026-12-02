@@ -10,16 +10,16 @@
             <table class="table align-middle">
                 <thead>
                     <tr>
-                        <th><button type="submit" class="btn btn-success">{{ __('Save') }}</button></th>
+                        <td><button type="submit" class="btn btn-success">{{ __('Save') }}</button></td>
                         @foreach ($roles as $role)
                         <th scope="col" class="text-center">{{ __($role->name) }}</th>
                         @endforeach
                     </tr>
                 </thead>
+                @foreach ($permissionGroups as $resource => $permissions)
                 <tbody>
-                    @foreach ($permissionGroups as $resource => $permissions)
                     <tr class="table-light">
-                        <th colspan="{{ $roles->count() + 1 }}">{{ __(\Illuminate\Support\Str::headline($resource)) }}</th>
+                        <th scope="rowgroup" colspan="{{ $roles->count() + 1 }}">{{ __(\Illuminate\Support\Str::headline($resource)) }}</th>
                     </tr>
                     @foreach ($permissions as $permissionItem)
                     <tr>
@@ -38,8 +38,8 @@
                         @endforeach
                     </tr>
                     @endforeach
-                    @endforeach
                 </tbody>
+                @endforeach
             </table>
         </form>
     </div>

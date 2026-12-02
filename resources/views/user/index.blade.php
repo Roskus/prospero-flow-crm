@@ -43,25 +43,25 @@
             <caption>{{ __('User list') }}</caption>
             <thead>
             <tr>
-                <th>
+                <th scope="col">
                     <a href="{{ url()->current() }}?sort=last_name">{{ __('Last name') }}</a>
                 </th>
-                <th>
+                <th scope="col">
                     <a href="{{ url()->current() }}?sort=first_name">{{ __('First name') }}</a>
                 </th>
-                <th>E-mail</th>
-                <th>{{ __('Phone') }}</th>
-                <th>{{ __('Language') }}</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">{{ __('Phone') }}</th>
+                <th scope="col">{{ __('Language') }}</th>
                 @if(Auth::user()->hasRole('SuperAdmin') || Auth::user()->isCompanyAdmin())
-                <th>
+                <th scope="col">
                     <a href="{{ url()->current() }}?sort=company">{{ __('Company') }}</a>
                 </th>
                 @endif
-                <th>{{ __('Roles') }}</th>
-                <th>{{ __('Status') }}</th>
-                <th>{{ __('Updated at') }}</th>
-                <th>{{ __('Last login') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Roles') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
+                <th scope="col">{{ __('Updated at') }}</th>
+                <th scope="col">{{ __('Last login') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

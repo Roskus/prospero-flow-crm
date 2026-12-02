@@ -61,12 +61,12 @@
                 <table class="table table-striped table-hover align-middle mb-0">
                     <thead>
                     <tr>
-                        <th>{{ __('Employee') }}</th>
-                        <th class="text-end">{{ __('Worked hours') }}</th>
-                        <th class="text-end">{{ __('Expected hours') }}</th>
-                        <th class="text-end">{{ __('Difference') }}</th>
-                        <th class="text-end">{{ __('Days worked') }}</th>
-                        <th class="text-end">{{ __('Open entries') }}</th>
+                        <th scope="col">{{ __('Employee') }}</th>
+                        <th scope="col" class="text-end">{{ __('Worked hours') }}</th>
+                        <th scope="col" class="text-end">{{ __('Expected hours') }}</th>
+                        <th scope="col" class="text-end">{{ __('Difference') }}</th>
+                        <th scope="col" class="text-end">{{ __('Days worked') }}</th>
+                        <th scope="col" class="text-end">{{ __('Open entries') }}</th>
                     </tr>
                     </thead>
                     <tbody>

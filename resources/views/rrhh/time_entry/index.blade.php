@@ -30,10 +30,10 @@
         <table class="table table-bordered table-sm mb-0">
         <thead>
         <tr>
-            <th style="width:120px">{{ __('Day') }}</th>
-            <th>{{ __('Entries') }}</th>
-            <th style="width:80px">{{ __('Scheduled') }}</th>
-            <th style="width:80px">{{ __('Actual worked') }}</th>
+            <th scope="col" style="width:120px">{{ __('Day') }}</th>
+            <th scope="col">{{ __('Entries') }}</th>
+            <th scope="col" style="width:80px">{{ __('Scheduled') }}</th>
+            <th scope="col" style="width:80px">{{ __('Actual worked') }}</th>
         </tr>
         </thead>
         <tbody>

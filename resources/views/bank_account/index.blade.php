@@ -15,15 +15,15 @@
                 <table class="table table-bordered table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Type') }}</th>
-                            <th>{{ __('Bank / Account') }}</th>
-                            <th>{{ __('Currency') }}</th>
-                            <th>IBAN / CBU / ID</th>
-                            <th>SWIFT / Sort Code</th>
-                            <th>Alias</th>
-                            <th class="text-end">{{ __('Balance') }}</th>
-                            <th>{{ __('Notes') }}</th>
-                            <th></th>
+                            <th scope="col">{{ __('Type') }}</th>
+                            <th scope="col">{{ __('Bank / Account') }}</th>
+                            <th scope="col">{{ __('Currency') }}</th>
+                            <th scope="col">IBAN / CBU / ID</th>
+                            <th scope="col">SWIFT / Sort Code</th>
+                            <th scope="col">Alias</th>
+                            <th scope="col" class="text-end">{{ __('Balance') }}</th>
+                            <th scope="col">{{ __('Notes') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody>

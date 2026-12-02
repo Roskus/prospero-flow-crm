@@ -36,14 +36,14 @@
                 <table class="table table-bordered table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Name') }}</th>
-                            <th>{{ __('Country') }}</th>
-                            <th>{{ __('Phone') }}</th>
-                            <th>Email</th>
-                            <th>Website</th>
-                            <th>BIC/SWIFT</th>
-                            <th>{{ __('Updated at') }}</th>
-                            <th>{{ __('Actions') }}</th>
+                            <th scope="col">{{ __('Name') }}</th>
+                            <th scope="col">{{ __('Country') }}</th>
+                            <th scope="col">{{ __('Phone') }}</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Website</th>
+                            <th scope="col">BIC/SWIFT</th>
+                            <th scope="col">{{ __('Updated at') }}</th>
+                            <th scope="col">{{ __('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>

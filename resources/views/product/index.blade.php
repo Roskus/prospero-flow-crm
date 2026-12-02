@@ -31,18 +31,18 @@
             <table class="table table-bordered table-striped table-hover table-condensed">
             <thead>
             <tr>
-                <th>#ID</th>
-                <th>{{ __('Photo') }}</th>
-                <th>{{ __('Category') }}</th>
-                <th>{{ __('Name') }}</th>
-                <th>SKU</th>
-                <th>EAN</th>
-                <th class="d-none d-sm-table-cell">{{ __('Brand') }}</th>
-                <th class="text-center">{{ __('Quantity') }}</th>
-                <th>{{ __('Price') }}</th>
-                <th>{{ __('Tax') }}</th>
-                <th>{{ __('Created at') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">#ID</th>
+                <th scope="col">{{ __('Photo') }}</th>
+                <th scope="col">{{ __('Category') }}</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">SKU</th>
+                <th scope="col">EAN</th>
+                <th scope="col" class="d-none d-sm-table-cell">{{ __('Brand') }}</th>
+                <th scope="col" class="text-center">{{ __('Quantity') }}</th>
+                <th scope="col">{{ __('Price') }}</th>
+                <th scope="col">{{ __('Tax') }}</th>
+                <th scope="col">{{ __('Created at') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

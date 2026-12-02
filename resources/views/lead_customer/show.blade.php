@@ -203,7 +203,7 @@ $url = isset($lead) ? 'lead' : 'customer';
                     <th scope="col">{{ __('Amount') }}</th>
                     <th scope="col">{{ __('Status') }}</th>
                     <th scope="col">{{ __('Created at') }}</th>
-                    <th scope="col"></th>
+                    <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                 </tr>
             </thead>
             <tbody>

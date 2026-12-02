@@ -13,7 +13,7 @@
         .info-label { font-weight: bold; }
         .items-table th { background: #f0f0f0; border: 1px solid #ccc; padding: 5px 7px; text-align: left; }
         .items-table td { border: 1px solid #ccc; padding: 5px 7px; vertical-align: top; }
-        .items-table tfoot th { border: 1px solid #ccc; padding: 5px 7px; }
+        .items-table tfoot td { background: #f0f0f0; font-weight: bold; }
         .text-right { text-align: right; }
         .divider { border-top: 1px solid #ddd; margin: 10px 0; }
         .logo { max-width: 200px; max-height: 80px; }
@@ -103,13 +103,13 @@
 <table class="items-table">
     <thead>
         <tr>
-            <th>SKU/EAN</th>
-            <th>{{ __('Product') }}</th>
-            <th>{{ __('Price') }}</th>
-            <th>{{ __('Tax') }}</th>
-            <th>{{ __('Qty') }}</th>
-            <th>{{ __('Discount') }}</th>
-            <th>{{ __('Subtotal') }}</th>
+            <th scope="col">SKU/EAN</th>
+            <th scope="col">{{ __('Product') }}</th>
+            <th scope="col">{{ __('Price') }}</th>
+            <th scope="col">{{ __('Tax') }}</th>
+            <th scope="col">{{ __('Qty') }}</th>
+            <th scope="col">{{ __('Discount') }}</th>
+            <th scope="col">{{ __('Subtotal') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -129,14 +129,14 @@
     </tbody>
     <tfoot>
         <tr>
-            <th colspan="5">&nbsp;</th>
-            <th class="text-right">{{ __('Taxes') }}</th>
-            <th>{{ $symbol }} {{ number_format($order->getTax(), 2, ',', '.') }}</th>
+            <td colspan="5">&nbsp;</td>
+            <th scope="row" class="text-right">{{ __('Taxes') }}</th>
+            <td>{{ $symbol }} {{ number_format($order->getTax(), 2, ',', '.') }}</td>
         </tr>
         <tr>
-            <th colspan="5">&nbsp;</th>
-            <th class="text-right">{{ __('Total') }}</th>
-            <th>{{ $symbol }} {{ number_format($order->getTotal(), 2, ',', '.') }}</th>
+            <td colspan="5">&nbsp;</td>
+            <th scope="row" class="text-right">{{ __('Total') }}</th>
+            <td>{{ $symbol }} {{ number_format($order->getTotal(), 2, ',', '.') }}</td>
         </tr>
     </tfoot>
 </table>

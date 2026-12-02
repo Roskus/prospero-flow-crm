@@ -73,6 +73,21 @@ class PermissionSaveControllerTest extends TestCase
     }
 
     #[Test]
+    public function each_permission_group_is_a_row_group_headed_by_its_object(): void
+    {
+        Permission::create(['name' => 'read customer', 'guard_name' => 'web']);
+        Permission::create(['name' => 'read supplier', 'guard_name' => 'web']);
+
+        $html = $this->get('/permission')->assertOk()->getContent();
+
+        $groupCount = substr_count($html, 'scope="rowgroup"');
+
+        $this->assertGreaterThan(1, $groupCount);
+        $this->assertSame($groupCount, substr_count($html, '<tbody>'));
+        $this->assertMatchesRegularExpression('/<tbody>\s*<tr class="table-light">\s*<th scope="rowgroup"/', $html);
+    }
+
+    #[Test]
     public function it_shows_the_buyer_role_column_in_permissions_index(): void
     {
         Role::findOrCreate('Buyer', 'web');

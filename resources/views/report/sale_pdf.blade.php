@@ -25,6 +25,7 @@
         .legend-swatch { display: inline-block; width: 10px; height: 10px; vertical-align: middle; }
         .logo { max-width: 200px; max-height: 80px; }
         .footer { margin-top: 16px; font-size: 9px; }
+        .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -65,11 +66,11 @@
 <table class="kpi-table" style="margin-top: 8px">
     <thead>
         <tr>
-            <th width="28%">{{ __('Indicator') }}</th>
-            <th width="20%" class="text-right">{{ __('Current period') }}</th>
-            <th width="20%" class="text-right">{{ __('Previous period') }}</th>
-            <th width="12%" class="text-right">{{ __('Change') }}</th>
-            <th width="20%"></th>
+            <th scope="col" width="28%">{{ __('Indicator') }}</th>
+            <th scope="col" width="20%" class="text-right">{{ __('Current period') }}</th>
+            <th scope="col" width="20%" class="text-right">{{ __('Previous period') }}</th>
+            <th scope="col" width="12%" class="text-right">{{ __('Change') }}</th>
+            <th scope="col" width="20%"><span class="visually-hidden">{{ __('Comparison') }}</span></th>
         </tr>
     </thead>
     <tbody>

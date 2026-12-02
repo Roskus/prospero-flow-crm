@@ -33,14 +33,14 @@
                     <table class="table table-sm">
                         <thead>
                         <tr>
-                            <th>{{ __('Payment date') }}</th>
-                            <th>{{ __('Payment method') }}</th>
-                            <th>{{ __('Account') }}</th>
-                            <th>{{ __('Reference') }}</th>
-                            <th class="text-end">{{ __('Amount') }}</th>
-                            <th class="text-end">{{ __('Settled') }}</th>
-                            <th>{{ __('Receipt') }}</th>
-                            @can('delete transaction')<th></th>@endcan
+                            <th scope="col">{{ __('Payment date') }}</th>
+                            <th scope="col">{{ __('Payment method') }}</th>
+                            <th scope="col">{{ __('Account') }}</th>
+                            <th scope="col">{{ __('Reference') }}</th>
+                            <th scope="col" class="text-end">{{ __('Amount') }}</th>
+                            <th scope="col" class="text-end">{{ __('Settled') }}</th>
+                            <th scope="col">{{ __('Receipt') }}</th>
+                            @can('delete transaction')<th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>@endcan
                         </tr>
                         </thead>
                         <tbody>

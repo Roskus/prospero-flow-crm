@@ -25,14 +25,14 @@
             <table class="table table-striped table-bordered table-hover table-sm">
             <thead>
             <tr>
-                <th>{{ __('Employee') }} #</th>
-                <th>{{ __('Name') }}</th>
-                <th>{{ __('Email') }}</th>
-                <th>{{ __('Phone') }}</th>
-                <th>{{ __('Hire date') }}</th>
-                <th>{{ __('Seniority') }}</th>
-                <th>{{ __('Manager') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Employee') }} #</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">{{ __('Email') }}</th>
+                <th scope="col">{{ __('Phone') }}</th>
+                <th scope="col">{{ __('Hire date') }}</th>
+                <th scope="col">{{ __('Seniority') }}</th>
+                <th scope="col">{{ __('Manager') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

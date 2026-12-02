@@ -37,14 +37,14 @@
             <table class="table table-striped table-bordered table-hover table-sm">
             <thead>
             <tr>
-                <th>{{ __('Employee') }}</th>
-                <th>{{ __('Period') }}</th>
-                <th>{{ __('Gross') }}</th>
-                <th>{{ __('Net') }}</th>
-                <th>{{ __('IBAN') }}</th>
-                <th>{{ __('File') }}</th>
-                <th>{{ __('Notes') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Employee') }}</th>
+                <th scope="col">{{ __('Period') }}</th>
+                <th scope="col">{{ __('Gross') }}</th>
+                <th scope="col">{{ __('Net') }}</th>
+                <th scope="col">{{ __('IBAN') }}</th>
+                <th scope="col">{{ __('File') }}</th>
+                <th scope="col">{{ __('Notes') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>
