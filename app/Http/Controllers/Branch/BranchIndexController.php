@@ -13,7 +13,7 @@ class BranchIndexController extends MainController
 {
     public function index(): View
     {
-        $branches = Branch::ofCompany((int) Auth::user()->company_id)
+        $branches = Branch::query()->ofCompany((int) Auth::user()->company_id)
             ->orderByDesc('is_main')
             ->orderBy('code')
             ->get();

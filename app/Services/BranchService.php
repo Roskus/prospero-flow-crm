@@ -23,7 +23,7 @@ class BranchService
         return DB::transaction(function () use ($company): Branch {
             $this->lockCompany($company->id);
 
-            $branch = Branch::ofCompany($company->id)->where('is_main', true)->first();
+            $branch = Branch::query()->ofCompany($company->id)->where('is_main', true)->first();
 
             if ($branch === null) {
                 $branch = new Branch([
@@ -56,13 +56,13 @@ class BranchService
         return DB::transaction(function () use ($branch): bool {
             $this->lockCompany($branch->company_id);
 
-            $current = Branch::ofCompany($branch->company_id)->find($branch->id);
+            $current = Branch::query()->ofCompany($branch->company_id)->find($branch->id);
 
             if ($current === null) {
                 return false;
             }
 
-            Branch::ofCompany($branch->company_id)
+            Branch::query()->ofCompany($branch->company_id)
                 ->where('is_main', true)
                 ->whereKeyNot($current->id)
                 ->update(['is_main' => false]);
@@ -82,7 +82,7 @@ class BranchService
         return DB::transaction(function () use ($branch): bool {
             $this->lockCompany($branch->company_id);
 
-            $current = Branch::ofCompany($branch->company_id)->find($branch->id);
+            $current = Branch::query()->ofCompany($branch->company_id)->find($branch->id);
 
             if ($current === null) {
                 return true;

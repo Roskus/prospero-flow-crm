@@ -15,7 +15,7 @@ class BranchUpdateController extends MainController
     public function update(int $id): View
     {
         return view('branch.branch', [
-            'branch' => Branch::ofCompany((int) Auth::user()->company_id)->findOrFail($id),
+            'branch' => Branch::query()->ofCompany((int) Auth::user()->company_id)->findOrFail($id),
             'countries' => Country::orderBy('name')->get(),
         ]);
     }

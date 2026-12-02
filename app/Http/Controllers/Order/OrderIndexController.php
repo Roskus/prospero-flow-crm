@@ -17,7 +17,7 @@ class OrderIndexController extends MainController
         $order = new Order;
         $company = Auth::user()->company;
         $data['branches'] = $company->hasSeveralBranches()
-            ? Branch::ofCompany($company->id)->withTrashed()->orderByDesc('is_main')->orderBy('code')->get()
+            ? Branch::query()->ofCompany($company->id)->withTrashed()->orderByDesc('is_main')->orderBy('code')->get()
             : collect();
         $data['branchId'] = $data['branches']->isNotEmpty() ? ($request->integer('branch_id') ?: null) : null;
         $data['orders'] = $order->getAllActiveByCompany($company->id, $data['branchId']);

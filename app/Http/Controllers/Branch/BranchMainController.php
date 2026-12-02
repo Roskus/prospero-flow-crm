@@ -14,7 +14,7 @@ class BranchMainController extends MainController
 {
     public function makeMain(int $id, BranchService $branchService): RedirectResponse
     {
-        $branch = Branch::ofCompany((int) Auth::user()->company_id)->findOrFail($id);
+        $branch = Branch::query()->ofCompany((int) Auth::user()->company_id)->findOrFail($id);
 
         if (! $branchService->makeMain($branch)) {
             return redirect('/branch')->with(['status' => 'error', 'message' => __('The branch no longer exists')]);

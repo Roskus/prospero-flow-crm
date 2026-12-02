@@ -62,7 +62,7 @@ class BranchSaveRequest extends FormRequest
             return null;
         }
 
-        $branch = Branch::ofCompany((int) Auth::user()->company_id)->find($this->integer('id'));
+        $branch = Branch::query()->ofCompany((int) Auth::user()->company_id)->find($this->integer('id'));
 
         return $branch?->hasInvoices() ? $branch : null;
     }
