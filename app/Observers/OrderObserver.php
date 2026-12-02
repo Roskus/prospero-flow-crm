@@ -95,6 +95,6 @@ class OrderObserver
             return $currentBranch->id;
         }
 
-        return Branch::ofCompany($order->getCompanyId())->where('is_main', true)->value('id');
+        return Branch::query()->ofCompany($order->getCompanyId())->where('is_main', true)->value('id');
     }
 }

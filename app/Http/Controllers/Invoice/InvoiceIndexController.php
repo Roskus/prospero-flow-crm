@@ -17,7 +17,7 @@ class InvoiceIndexController extends MainController
     {
         $company = $request->user()->company;
         $branches = $company->hasSeveralBranches()
-            ? Branch::ofCompany($company->id)->withTrashed()->orderByDesc('is_main')->orderBy('code')->get()
+            ? Branch::query()->ofCompany($company->id)->withTrashed()->orderByDesc('is_main')->orderBy('code')->get()
             : collect();
 
         $filters = [

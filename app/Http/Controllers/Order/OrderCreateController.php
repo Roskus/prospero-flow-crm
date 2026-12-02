@@ -28,7 +28,7 @@ class OrderCreateController extends MainController
         $data['products'] = $product->getAllByCompanyId($company_id);
 
         $data['branches'] = Auth::user()->company->hasSeveralBranches()
-            ? Branch::ofCompany((int) Auth::user()->company_id)->orderByDesc('is_main')->orderBy('code')->get()
+            ? Branch::query()->ofCompany((int) Auth::user()->company_id)->orderByDesc('is_main')->orderBy('code')->get()
             : collect();
 
         $data['currencies'] = Auth::user()->company->usableCurrencies();

@@ -14,7 +14,7 @@ class BranchDeleteController extends MainController
 {
     public function delete(int $id, BranchService $branchService): RedirectResponse
     {
-        $branch = Branch::ofCompany((int) Auth::user()->company_id)->findOrFail($id);
+        $branch = Branch::query()->ofCompany((int) Auth::user()->company_id)->findOrFail($id);
 
         if (! $branchService->delete($branch)) {
             return redirect('/branch')->with(['status' => 'error', 'message' => __('The main branch cannot be deleted')]);

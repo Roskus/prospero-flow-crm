@@ -109,7 +109,7 @@ class User extends Authenticatable implements JWTSubject
     {
         static::creating(function (User $user): void {
             if ($user->default_branch_id === null) {
-                $user->default_branch_id = Branch::ofCompany($user->defaultCompanyId())->where('is_main', true)->value('id');
+                $user->default_branch_id = Branch::query()->ofCompany($user->defaultCompanyId())->where('is_main', true)->value('id');
             }
         });
     }
@@ -150,10 +150,10 @@ class User extends Authenticatable implements JWTSubject
     {
         return once(function (): ?Branch {
             $branch = $this->default_branch_id !== null
-                ? Branch::ofCompany((int) $this->company_id)->find($this->default_branch_id)
+                ? Branch::query()->ofCompany((int) $this->company_id)->find($this->default_branch_id)
                 : null;
 
-            return $branch ?? Branch::ofCompany((int) $this->company_id)->where('is_main', true)->first();
+            return $branch ?? Branch::query()->ofCompany((int) $this->company_id)->where('is_main', true)->first();
         });
     }
 

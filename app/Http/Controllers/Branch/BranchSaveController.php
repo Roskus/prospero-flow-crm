@@ -20,7 +20,7 @@ class BranchSaveController extends MainController
 
         $branch = empty($data['id'])
             ? new Branch
-            : Branch::ofCompany($companyId)->findOrFail($data['id']);
+            : Branch::query()->ofCompany($companyId)->findOrFail($data['id']);
 
         $branch->company_id = $companyId;
         $branch->fill(Arr::only($data, ['name', 'code', 'phone', 'email']));
