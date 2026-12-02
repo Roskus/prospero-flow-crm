@@ -118,6 +118,23 @@ class OrderAmountTest extends TestCase
             ->assertSee('<th>347.11</th>', false);
     }
 
+    #[Test]
+    public function the_edit_form_names_each_line_control_after_its_product(): void
+    {
+        $product = $this->product();
+
+        $this->post('/order/save', [
+            'customer_id' => $this->customer()->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 2, 'price' => 1000, 'tax' => 21]],
+        ]);
+
+        $response = $this->get('/order/update/'.$this->latestOrder()->order_number)->assertOk();
+
+        foreach (['Price', 'Quantity', 'Discount'] as $field) {
+            $response->assertSee('aria-label="'.e(__($field).' '.$product->name).'"', false);
+        }
+    }
+
     private function customer(): Customer
     {
         return Customer::factory()->create(['company_id' => $this->user->company_id]);

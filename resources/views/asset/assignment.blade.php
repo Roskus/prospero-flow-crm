@@ -26,7 +26,7 @@
                     @include('asset._field', ['name' => 'start_date', 'label' => __('Start date'), 'type' => 'date', 'value' => $assignment->start_date->toDateString(), 'required' => true, 'col' => 'col-md-4'])
                     @if($assignment->isOpen())
                         <div class="col-md-4 form-group mb-2">
-                            <label class="label-control">{{ __('Return date') }}</label>
+                            <span class="label-control">{{ __('Return date') }}</span>
                             <p class="form-control-plaintext text-muted">{{ __('Still assigned. Return the asset to close it.') }}</p>
                         </div>
                     @else

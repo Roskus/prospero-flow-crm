@@ -225,7 +225,7 @@
             </div>
         </div>
     </div>
-    <input type="hidden" name="id" id="id" value="{{ $company->id }}">
+    <input type="hidden" name="id" id="company-id" value="{{ $company->id }}">
     {{ csrf_field() }}
     </form>
     @push('scripts')

@@ -6,6 +6,7 @@
 <div class="row mb-2">
     <div class="col">
         <form method="get" action="{{ url('/rrhh/schedule') }}" class="form-inline">
+            <label for="employeeSelect" class="visually-hidden">{{ __('Employee') }}</label>
             <div class="input-group">
                 <select name="user_id" id="employeeSelect" class="form-select" onchange="this.form.submit()">
                     @foreach($employees as $emp)

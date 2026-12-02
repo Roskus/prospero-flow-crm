@@ -27,8 +27,8 @@
             </div>
             <div class="row">
                 <div class="col">
-                    <label for="email">E-mail</label>
-                    <input type="email" name="email" required="required" class="form-control form-control-lg">
+                    <label for="unsubscribe-email">E-mail</label>
+                    <input type="email" name="email" id="unsubscribe-email" required="required" class="form-control form-control-lg">
                 </div>
             </div>
             <div class="row mt-2">

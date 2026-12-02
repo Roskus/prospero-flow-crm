@@ -157,7 +157,7 @@ class ReportSaleControllerTest extends TestCase
     {
         $response = $this->get('/report/sale');
 
-        $response->assertSee('class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown10"', false);
+        $response->assertSee('class="dropdown-menu dropdown-menu-end" aria-labelledby="user-menu-toggle"', false);
     }
 
     /**

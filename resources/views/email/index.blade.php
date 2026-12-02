@@ -10,8 +10,9 @@
 
         <div class="col">
             <form method="GET" action="{{ url('/email') }}">
+                <label for="email-search" class="visually-hidden">{{ __('Search') }}</label>
                 <div class="input-group">
-                    <input name="search" type="search" class="form-control" placeholder="{{ __('Search') }}" value="{{ request()->get('search') }}">
+                    <input name="search" id="email-search" type="search" class="form-control" placeholder="{{ __('Search') }}" value="{{ request()->get('search') }}">
                     <label for="opened" class="visually-hidden">{{ __('Opened') }}</label>
                     <select name="opened" id="opened" class="form-select" style="max-width: 12rem" onchange="this.form.submit()">
                         <option value="">{{ __('All') }}</option>

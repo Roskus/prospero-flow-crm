@@ -43,6 +43,7 @@
                                             step="0.000001"
                                             min="0.000001"
                                             name="conversion_rates[{{ $currencyCode }}]"
+                                            aria-label="{{ __('Exchange rate') }} {{ $currencyCode }}"
                                             value="{{ $displayRate }}"
                                             class="form-control @error("conversion_rates.$currencyCode") is-invalid @enderror"
                                             @readonly($isBaseCurrency)

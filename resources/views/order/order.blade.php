@@ -100,23 +100,24 @@
                 </tr>
                 @else
                     @foreach($order->items as $i => $item)
+                    @php($productName = $item->product?->name ?? '')
                     <tr data-tax="{{ $item->tax }}">
                         <td>
                             <input type="hidden" name="items[{{ $i }}][product_id]" value="{{ $item->product_id }}">
-                            {{ (!empty($item->product)) ? $item->product->name : '' }}
+                            {{ $productName }}
                         </td>
                         <td>
-                            <input type="number" name="items[{{ $i }}][price]" value="{{ $item->unit_price }}" step="0.001" min="0" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
+                            <input type="number" name="items[{{ $i }}][price]" value="{{ $item->unit_price }}" aria-label="{{ trim(__('Price').' '.$productName) }}" step="0.001" min="0" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
                         </td>
                         <td>
                             <input type="hidden" name="items[{{ $i }}][tax]" value="{{ $item->tax }}">
                             <span class="tax-display">{{ number_format($item->getTaxAmount(), 2) }} ({{ $item->tax }}%)</span>
                         </td>
                         <td>
-                            <input type="number" name="items[{{ $i }}][quantity]" value="{{ $item->quantity }}" step="1" min="1" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
+                            <input type="number" name="items[{{ $i }}][quantity]" value="{{ $item->quantity }}" aria-label="{{ trim(__('Quantity').' '.$productName) }}" step="1" min="1" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
                         </td>
                         <td>
-                            <input type="number" name="items[{{ $i }}][discount]" value="{{ $item->discount }}" step="0.01" min="0" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
+                            <input type="number" name="items[{{ $i }}][discount]" value="{{ $item->discount }}" aria-label="{{ trim(__('Discount').' '.$productName) }}" step="0.01" min="0" class="form-control form-control-sm" oninput="Order.recalculateRow(this)">
                         </td>
                         <td class="item-subtotal">{{ number_format($item->getSubtotal(), 2, '.', '') }}</td>
                         <td>
@@ -139,7 +140,7 @@
                         <th colspan="4">&nbsp;</th>
                         <th class="text-right">{{ __('Total') }}</th>
                         <th>
-                            <input type="number" name="total" id="total" value="{{ $order->getTotal() }}" readonly="readonly" step="0.01" class="form-control form-control-lg" style="max-width: 200px">
+                            <input type="number" name="total" id="total" value="{{ $order->getTotal() }}" aria-label="{{ __('Total') }}" readonly="readonly" step="0.01" class="form-control form-control-lg" style="max-width: 200px">
                         </th>
                         <th></th>
                     </tr>

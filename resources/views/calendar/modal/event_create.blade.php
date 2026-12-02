@@ -72,7 +72,7 @@
                             <div class="col">
                                 <label for="guest" class="form-label">{{ __('Guests') }}</label>
                                 <div class="input-group mb-2">
-                                    <span class="input-group-text" id="basic-addon1">
+                                    <span class="input-group-text">
                                         <i class="las la-user-plus"></i>
                                     </span>
                                     <input type="email" class="form-control" id="guest" placeholder="email@example.com"
@@ -88,7 +88,7 @@
                             <div class="col">
                                 <label for="meeting" class="form-label">{{ __('Meeting') }}</label>
                                 <div class="input-group mb-2">
-                                    <span class="input-group-text" id="basic-addon1">
+                                    <span class="input-group-text">
                                         <i class="las la-video"></i>
                                     </span>
                                     <input type="text" class="form-control" name="meeting" id="meeting">

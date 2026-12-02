@@ -47,14 +47,14 @@
 
     </ul>
     <div class="dropdown border-top">
-        <a href="#" class="d-flex align-items-center justify-content-center p-3 link-dark text-decoration-none dropdown-toggle" id="dropdownUser3" data-bs-toggle="dropdown" aria-expanded="false">
+        <a href="#" class="d-flex align-items-center justify-content-center p-3 link-dark text-decoration-none dropdown-toggle" id="sidebar-user-menu-toggle" data-bs-toggle="dropdown" aria-expanded="false">
             @if(empty(Auth::user()->photo))
             <img src="/asset/img/user.jpg" alt="{{ Auth::user()->first_name }}" width="32" height="32" class="rounded-circle">
             @else
             <img src="/asset/upload/company/{{ \Illuminate\Support\Str::slug(Auth::user()->company->name, '_') }}/{{ Auth::user()->photo }}" alt="{{ Auth::user()->first_name }}" width="32" height="32" class="rounded-circle">
             @endif
         </a>
-        <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser3">
+        <ul class="dropdown-menu text-small shadow" aria-labelledby="sidebar-user-menu-toggle">
             <li><a class="dropdown-item" href="{{ url('/profile') }}"><i class="las la-user-tie"></i> {{ __('Profile') }}</a></li>
             @canany(['read company', 'update company'])
             <li><a class="dropdown-item" href="{{ url('/setting') }}"><i class="las la-cogs"></i> {{ __('Settings') }}</a></li>

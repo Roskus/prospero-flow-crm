@@ -126,7 +126,7 @@
         </div>
         <div class="row">
             <div class="col">
-                <label for="enable_notification">{{ __('Push notifications') }}:</label>
+                <span>{{ __('Push notifications') }}:</span>
                 <button type="button" onclick="Notification.requestPermission()" class="btn btn-warning text-white">
                     <i class="las la-bell"></i> {{ __('Enable push notifications') }}
                 </button>

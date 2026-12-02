@@ -8,6 +8,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
+                    <label for="quick_event_title" class="visually-hidden">{{ __('Title') }}</label>
                     <input type="text" class="form-control form-control-lg mb-2" name="title" id="quick_event_title" required maxlength="255" placeholder="{{ __('Add title') }}">
                     <div class="row g-2 mb-2">
                         <div class="col-12 col-sm-5">
@@ -27,6 +28,7 @@
                         <input class="form-check-input" type="checkbox" value="1" id="quick_event_is_all_day" name="is_all_day">
                         <label class="form-check-label" for="quick_event_is_all_day">{{ __('Is all day?') }}</label>
                     </div>
+                    <label for="quick_event_description" class="visually-hidden">{{ __('Description') }}</label>
                     <textarea class="form-control" name="description" id="quick_event_description" rows="2" placeholder="{{ __('Description') }}"></textarea>
                 </div>
                 <div class="modal-footer py-2 justify-content-between">

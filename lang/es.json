@@ -838,5 +838,10 @@
     "Countries": "Países",
     "All countries": "Todos los países",
     "Opened": "Abierto",
-    "Not opened": "No abierto"
+    "Not opened": "No abierto",
+    "Setup": "Instalación",
+    "Step": "Paso",
+    "Choose language": "Elige el idioma",
+    "Port": "Puerto",
+    "Username": "Nombre de usuario"
 }

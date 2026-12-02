@@ -10,8 +10,9 @@
     <div class="col">
         <form method="get" action="{{ url('/rrhh') }}" class="form-inline mb-2">
             @csrf
+            <label for="employee-search" class="visually-hidden">{{ __('Search') }}</label>
             <div class="input-group">
-                <input type="search" name="search" placeholder="{{ __('Search') }}" value="{{ request('search') }}" class="form-control">
+                <input type="search" name="search" id="employee-search" placeholder="{{ __('Search') }}" value="{{ request('search') }}" class="form-control">
                 <button class="btn btn-outline-primary" type="submit"><i class="las la-search"></i></button>
             </div>
         </form>

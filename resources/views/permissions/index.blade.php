@@ -31,6 +31,7 @@
                                        class="form-check-input"
                                        value="{{ $permissionItem['permission']->id }}"
                                        id="permission-{{ $role->id }}-{{ $permissionItem['permission']->id }}"
+                                       aria-label="{{ __($role->name) }}: {{ __(\Illuminate\Support\Str::headline($resource)) }} - {{ __(\Illuminate\Support\Str::headline($permissionItem['action'])) }}"
                                        @if($role->hasPermissionTo($permissionItem['permission']->name)) checked @endif>
                             </div>
                         </td>

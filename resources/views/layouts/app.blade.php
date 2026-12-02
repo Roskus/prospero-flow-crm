@@ -101,7 +101,7 @@
                             </div>
                         </li>
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="dropdown10" data-bs-toggle="dropdown" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle" href="#" id="user-menu-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                                 @if(empty(Auth::user()->photo))
                                     <img src="/asset/img/user.jpg" alt="{{ Auth::user()->first_name }}" width="32" height="32" class="rounded-circle">
                                 @else
@@ -109,7 +109,7 @@
                                 @endif
                                 {{ Auth::user()->first_name }}
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown10">
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="user-menu-toggle">
                                 <li>
                                     <a href="{{ url('/profile') }}" class="dropdown-item">
                                         <i class="las la-user-tie"></i> {{ __('Profile') }}
