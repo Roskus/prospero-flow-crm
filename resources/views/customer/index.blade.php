@@ -27,8 +27,9 @@
     <div class="col">
         <form method="get" action="{{ url("/customer") }}" class="form-inline mb-2">
             @csrf
+            <label for="customer-search" class="visually-hidden">{{ __('Search') }}</label>
             <div class="input-group">
-                <input type="search" name="search" id="search" placeholder="{{ __('Search') }}"
+                <input type="search" name="search" id="customer-search" placeholder="{{ __('Search') }}"
                        value="{{ !empty($search) ? $search : '' }}" class="form-control">
                 <div class="input-group-append">
                     <button class="btn btn-outline-primary" type="submit" id="btn-search">

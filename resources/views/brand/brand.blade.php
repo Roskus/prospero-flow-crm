@@ -18,7 +18,7 @@
             <a href="{{ url('/brand') }}" class="btn btn-lg btn-outline-secondary">{{ __('Cancel') }}</a>
             <button type="submit" class="btn btn-lg btn-primary"><span class=""></span> {{ __('Save') }}</button>
         </div>
-        <input type="hidden" name="id" id="id" value="{{ $brand->id }}">
+        <input type="hidden" name="id" id="brand-id" value="{{ $brand->id }}">
     </form>
     </div><!--./card-body-->
 </div><!--./card-->

@@ -69,6 +69,7 @@
         </div>
         <form action="{{ route('unlock') }}" method="post" autocomplete="false">
             @csrf
+            <label for="password" class="visually-hidden">{{ __('Password') }}</label>
             <div class="input-group">
                 <input type="password" name="password" id="password" placeholder="{{ __('Password') }}" required
                        autocomplete="new-password" class="form-control @if ($errors->has('password')) is-invalid @endif">

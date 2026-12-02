@@ -817,5 +817,10 @@
     "Countries": "Countries",
     "All countries": "All countries",
     "Opened": "Opened",
-    "Not opened": "Not opened"
+    "Not opened": "Not opened",
+    "Setup": "Setup",
+    "Step": "Step",
+    "Choose language": "Choose language",
+    "Port": "Port",
+    "Username": "Username"
 }

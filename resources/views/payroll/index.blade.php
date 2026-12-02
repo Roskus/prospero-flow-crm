@@ -11,14 +11,16 @@
     </div>
     <div class="col">
         <form method="get" action="{{ url('/payroll') }}" class="form-inline">
+            <label for="payroll-user-id" class="visually-hidden">{{ __('Employee') }}</label>
+            <label for="payroll-year" class="visually-hidden">{{ __('Year') }}</label>
             <div class="input-group">
-                <select name="user_id" class="form-select">
+                <select name="user_id" id="payroll-user-id" class="form-select">
                     <option value="">{{ __('All employees') }}</option>
                     @foreach($employees as $emp)
                     <option value="{{ $emp->id }}" {{ request('user_id') == $emp->id ? 'selected' : '' }}>{{ $emp->first_name }} {{ $emp->last_name }}</option>
                     @endforeach
                 </select>
-                <select name="year" class="form-select">
+                <select name="year" id="payroll-year" class="form-select">
                     @foreach($years as $y)
                     <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
                     @endforeach

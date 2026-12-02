@@ -14,8 +14,9 @@
     </div>
     <div class="col">
         <form method="get" action="{{ url('/rrhh/time-off') }}" class="form-inline">
+            <label for="time-off-status" class="visually-hidden">{{ __('Status') }}</label>
             <div class="input-group">
-                <select name="status" class="form-select">
+                <select name="status" id="time-off-status" class="form-select">
                     <option value="">{{ __('All') }}</option>
                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
                     <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>{{ __('Approved') }}</option>

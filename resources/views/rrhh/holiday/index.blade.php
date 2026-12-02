@@ -9,8 +9,9 @@
     </div>
     <div class="col">
         <form method="get" action="{{ url('/rrhh/holidays') }}" class="form-inline">
+            <label for="holiday-year" class="visually-hidden">{{ __('Year') }}</label>
             <div class="input-group">
-                <select name="year" class="form-select">
+                <select name="year" id="holiday-year" class="form-select">
                     @for($y = date('Y') - 1; $y <= date('Y') + 3; $y++)
                     <option value="{{ $y }}" {{ ($year ?? date('Y')) == $y ? 'selected' : '' }}>{{ $y }}</option>
                     @endfor
@@ -28,9 +29,11 @@
             <input type="hidden" name="holiday_id" id="holiday_id" value="">
             <div class="row">
                 <div class="col">
+                    <label for="edit_holiday_date" class="visually-hidden">{{ __('Date') }}</label>
                     <input type="date" name="date" id="edit_holiday_date" required class="form-control">
                 </div>
                 <div class="col">
+                    <label for="edit_holiday_name" class="visually-hidden">{{ __('Holiday name') }}</label>
                     <input type="text" name="name" id="edit_holiday_name" placeholder="{{ __('Holiday name') }}" required class="form-control">
                 </div>
                 <div class="col">

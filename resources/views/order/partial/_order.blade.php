@@ -17,7 +17,7 @@
             </div>
             <div class="col">
                 <div class="mt-4">
-                    <label>{{ __('Date') }}:</label>
+                    <span>{{ __('Date') }}:</span>
                     {{ $order->order_date?->format('d/m/Y') }}
                 </div>
             </div>
@@ -28,7 +28,7 @@
             </div>
             <div class="col">
                 <div>
-                    <label>{{ __('Number') }}:</label>
+                    <span>{{ __('Number') }}:</span>
                 </div>
                 <span class="barcode-128">
                     {{ $order->orderNumber() }}
@@ -38,35 +38,35 @@
         <div class="row">
             <div class="col">
                 <div>
-                    <label>{{ __('Business name') }}:</label>
+                    <span>{{ __('Business name') }}:</span>
                     {{ Auth::user()->company->business_name }}
                 </div>
                 <div>
-                    <label>{{ __('Identity number') }}:</label>
+                    <span>{{ __('Identity number') }}:</span>
                     {{ Auth::user()->company->vat }}
                 </div>
                 <div>
-                    <label>{{ __('Phone') }}:</label>
+                    <span>{{ __('Phone') }}:</span>
                     {{ \App\Helpers\PhoneHelper::format((string) Auth::user()->company->phone) }}
                 </div>
                 <div class="">
-                    <label>E-mail:</label> {{ Auth::user()->company->email }}
+                    <span>E-mail:</span> {{ Auth::user()->company->email }}
                 </div>
                 <div class="">
-                    <label>Web:</label> {{ Auth::user()->company->website }}
+                    <span>Web:</span> {{ Auth::user()->company->website }}
                 </div>
             </div>
             <div class="col">
                 <div>
-                    <label>{{ __('Address') }}:</label> @include('components.address.display', ['address' => Auth::user()->company->address])
+                    <span>{{ __('Address') }}:</span> @include('components.address.display', ['address' => Auth::user()->company->address])
                 </div>
                 <div>
-                    <label>{{ __('Seller') }}:</label>
+                    <span>{{ __('Seller') }}:</span>
                     {{ !empty($order->seller) ? $order->seller->first_name.' '.$order->seller->last_name : '' }}
                 </div>
                 @if($showBranch ?? false)
                 <div>
-                    <label>{{ __('Branch') }}:</label> {{ $order->branch->code }} - {{ $order->branch->name }}
+                    <span>{{ __('Branch') }}:</span> {{ $order->branch->code }} - {{ $order->branch->name }}
                 </div>
                 @endif
             </div>
@@ -77,29 +77,29 @@
     <div class="card-body">
         <div class="row">
             <div class="col">
-                <label>{{ __('Customer') }}:</label> {{ $order->customer->name }}
+                <span>{{ __('Customer') }}:</span> {{ $order->customer->name }}
             </div>
             <div class="col">
-                <label>{{ __('Business name') }}:</label> {{ $order->customer->business_name }}
+                <span>{{ __('Business name') }}:</span> {{ $order->customer->business_name }}
             </div>
             <div class="col">
-                <label>{{ __('Identity number') }}:</label> {{ $order->customer->vat }}
-            </div>
-        </div><!--./row-->
-        <div class="row">
-            <div class="col">
-                <label>{{ __('Phone') }}:</label> {{ $order->customer->phone }}
-            </div>
-            <div class="col">
-                <label>{{ __('Mobile') }}:</label> {{ $order->customer->mobile }}
-            </div>
-            <div class="col">
-                <label>E-mail:</label> {{ $order->customer->email }}
+                <span>{{ __('Identity number') }}:</span> {{ $order->customer->vat }}
             </div>
         </div><!--./row-->
         <div class="row">
             <div class="col">
-                <label>{{ __('Address') }}:</label> @include('components.address.display', ['address' => $order->customer->address])
+                <span>{{ __('Phone') }}:</span> {{ $order->customer->phone }}
+            </div>
+            <div class="col">
+                <span>{{ __('Mobile') }}:</span> {{ $order->customer->mobile }}
+            </div>
+            <div class="col">
+                <span>E-mail:</span> {{ $order->customer->email }}
+            </div>
+        </div><!--./row-->
+        <div class="row">
+            <div class="col">
+                <span>{{ __('Address') }}:</span> @include('components.address.display', ['address' => $order->customer->address])
             </div>
         </div>
     </div>

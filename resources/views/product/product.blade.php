@@ -104,7 +104,7 @@
                     <div id="barcode-preview" class="barcode">{{ old('barcode', $product->barcode) }}</div>
                 </div>
                 <div class="col">
-                    <label class="control">{{ __('SKU') }}</label>
+                    <label for="sku" class="control">{{ __('SKU') }}</label>
                     <input type="text" name="sku" id="sku" value="{{ old('sku', $product->sku) }}" class="form-control" placeholder="">
                 </div>
             </div>
@@ -126,8 +126,8 @@
             </div>
             <div class="row form-group">
                 <div class="col">
-                    <label class="label-control">{{ __('Photo') }}</label>
-                    <input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control">
+                    <label for="photo" class="label-control">{{ __('Photo') }}</label>
+                    <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control">
                 </div>
                 <div class="col pt-4">
                     @if($product->photo)
@@ -141,7 +141,7 @@
                 <a href="/product" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
                 <button type="submit" class="btn btn-primary">{{ __('Save') }}</button>
             </div>
-            <input type="hidden" name="id" id="id" value="{{ $product->id }}">
+            <input type="hidden" name="id" id="product-id" value="{{ $product->id }}">
             {{ csrf_field() }}
         </form>
     </div>

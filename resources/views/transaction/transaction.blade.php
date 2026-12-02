@@ -137,7 +137,7 @@
                     </div>
                     @if($transaction->invoice_id)
                     <div class="col-12 col-md-3">
-                        <label>{{ __('Invoice') }}</label>
+                        <span>{{ __('Invoice') }}</span>
                         <div class="form-control-plaintext">
                             @can('read invoice')
                                 <a href="{{ route('invoice.show', $transaction->invoice_id) }}">{{ $transaction->invoice?->fullNumber() }}</a>

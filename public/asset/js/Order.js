@@ -47,6 +47,8 @@ var Order =
             let product_row_template = document.getElementById('product-row');
             let product_row = product_row_template.cloneNode(true);
             let tds = product_row.content.querySelectorAll('td');
+            let headers = document.getElementById('order-items').closest('table').querySelectorAll('thead th');
+            let columnLabel = (column) => headers[column] ? headers[column].textContent.trim() : '';
 
             let index = (this.items.length > 0) ? this.items.length -1 : 0;
 
@@ -62,6 +64,7 @@ var Order =
             inputName.setAttribute("name", "items["+index+"][name]");
             inputName.setAttribute("value", item.name);
             inputName.setAttribute("readonly", "readonly");
+            inputName.setAttribute("aria-label", columnLabel(0));
             tds[0].appendChild(inputName);
 
             // tds[1] = Price column
@@ -70,6 +73,7 @@ var Order =
             inputPrice.setAttribute("name", "items["+index+"][price]");
             inputPrice.setAttribute("value", item.price);
             inputPrice.setAttribute("readonly", "readonly");
+            inputPrice.setAttribute("aria-label", columnLabel(1));
             tds[1].appendChild(inputPrice);
 
             // tds[2] = Tax column
@@ -87,6 +91,7 @@ var Order =
             inputQty.setAttribute("name", "items["+index+"][quantity]");
             inputQty.setAttribute("value", item.quantity);
             inputQty.setAttribute("readonly", "readonly");
+            inputQty.setAttribute("aria-label", columnLabel(3));
             tds[3].appendChild(inputQty);
 
             // tds[4] = Discount column
