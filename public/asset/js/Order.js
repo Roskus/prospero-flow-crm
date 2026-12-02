@@ -48,7 +48,7 @@ var Order =
             let product_row = product_row_template.cloneNode(true);
             let tds = product_row.content.querySelectorAll('td');
             let headers = document.getElementById('order-items').closest('table').querySelectorAll('thead th');
-            let columnLabel = (column) => headers[column] ? headers[column].textContent.trim() : '';
+            let columnLabel = (column) => ((headers[column] ? headers[column].textContent.trim() : '') + ' ' + item.name).trim();
 
             let index = (this.items.length > 0) ? this.items.length -1 : 0;
 

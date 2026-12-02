@@ -12,7 +12,7 @@
     <div class="row mt-2">
         <div class="col">
             <form action="{{ url("/ticket") }}" class="form-inline mb-2">
-                <label for="ticket-search" class="visually-hidden">{{ __('Search') }}</label>
+                <label for="ticket-search" class="visually-hidden">{{ __('You can search by title, by description and by status.') }}</label>
                 <div class="input-group">
                     <input type="search" name="search" id="ticket-search" placeholder="{{ __('You can search by title, by description and by status.') }}" value="{{ !empty($search) ? $search : '' }}" class="form-control">
                     <button class="btn btn-outline-primary" type="submit" id="btn-search"><i class="las la-search"></i></button>

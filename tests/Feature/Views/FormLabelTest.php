@@ -18,25 +18,25 @@ class FormLabelTest extends TestCase
         $violations = [];
 
         foreach ($this->bladeSources() as $view => $source) {
-            $ids = $this->staticIds($source);
-            preg_match_all('/<label\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>(.*?)<\/label>/s', $source, $labels, PREG_SET_ORDER);
-
-            foreach ($labels as [, $attributes, $content]) {
-                if (preg_match('/(?<![\w:-])for="([^"]*)"/', $attributes, $matches) !== 1) {
-                    if (preg_match(self::CONTROL_PATTERN, $content) !== 1) {
-                        $violations[] = $view.': label without control: '.trim($content);
-                    }
-
-                    continue;
-                }
-
-                if (! str_contains($matches[1], '{{') && ! in_array($matches[1], $ids, true)) {
-                    $violations[] = $view.': no control with id '.$matches[1];
-                }
-            }
+            array_push($violations, ...$this->labelViolations($view, $source));
         }
 
         $this->assertSame([], $violations);
+    }
+
+    #[Test]
+    public function a_label_must_target_a_labelable_element(): void
+    {
+        $this->assertSame(
+            ['fixture: no labelable control with id amount'],
+            $this->labelViolations('fixture', '<label for="amount">Amount</label><span id="amount">10</span>'),
+        );
+        $this->assertSame(
+            ['fixture: no labelable control with id token'],
+            $this->labelViolations('fixture', '<label for="token">Token</label><input type="hidden" id="token">'),
+        );
+        $this->assertSame([], $this->labelViolations('fixture', '<label for="amount">Amount</label><input type="number" id="amount">'));
+        $this->assertSame([], $this->labelViolations('fixture', '<label>Amount <select name="amount"></select></label>'));
     }
 
     #[Test]
@@ -45,30 +45,25 @@ class FormLabelTest extends TestCase
         $violations = [];
 
         foreach ($this->bladeSources() as $view => $source) {
-            preg_match_all('/<label\b[^>]*\bfor="([^"]*)"/', $source, $labelTargets);
-            preg_match_all('/<label\b.*?<\/label>/s', $source, $wrappingLabels, PREG_OFFSET_CAPTURE);
-            preg_match_all('/<(?:input|select|textarea)\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>/', $source, $controls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
-
-            foreach ($controls as [[$control, $offset], [$attributes]]) {
-                if (preg_match('/type="(hidden|submit|button|reset|image)"|aria-label(ledby)?=|\btitle=|name="website"/', $attributes) === 1) {
-                    continue;
-                }
-
-                if (preg_match('/(?<![\w:-])id="([^"]*)"/', $attributes, $id) === 1 && in_array($id[1], $labelTargets[1], true)) {
-                    continue;
-                }
-
-                foreach ($wrappingLabels[0] as [$label, $labelOffset]) {
-                    if ($offset > $labelOffset && $offset < $labelOffset + strlen($label)) {
-                        continue 2;
-                    }
-                }
-
-                $violations[] = $view.': '.$control;
-            }
+            array_push($violations, ...$this->unnamedControls($view, $source));
         }
 
         $this->assertSame([], $violations);
+    }
+
+    #[Test]
+    public function an_accessible_name_must_be_nonempty_or_reference_an_existing_element(): void
+    {
+        $this->assertSame(['fixture: <input type="text" aria-label="">'], $this->unnamedControls('fixture', '<input type="text" aria-label="">'));
+        $this->assertSame(['fixture: <input type="text" title=" ">'], $this->unnamedControls('fixture', '<input type="text" title=" ">'));
+        $this->assertSame(
+            ['fixture: <input type="text" aria-labelledby="missing">'],
+            $this->unnamedControls('fixture', '<input type="text" aria-labelledby="missing">'),
+        );
+        $this->assertSame([], $this->unnamedControls('fixture', '<input type="text" aria-label="Amount">'));
+        $this->assertSame([], $this->unnamedControls('fixture', '<span id="amount-label">Amount</span><input type="text" aria-labelledby="amount-label">'));
+        $this->assertSame([], $this->unnamedControls('fixture', '<label for="amount">Amount</label><input type="text" id="amount">'));
+        $this->assertSame([], $this->unnamedControls('fixture', '<label>Amount <input type="text"></label>'));
     }
 
     #[Test]
@@ -112,6 +107,100 @@ class FormLabelTest extends TestCase
         }
 
         return $sources;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function labelViolations(string $view, string $source): array
+    {
+        $violations = [];
+        $ids = $this->labelableIds($source);
+        preg_match_all('/<label\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>(.*?)<\/label>/s', $source, $labels, PREG_SET_ORDER);
+
+        foreach ($labels as [, $attributes, $content]) {
+            if (preg_match('/(?<![\w:-])for="([^"]*)"/', $attributes, $matches) !== 1) {
+                if (preg_match(self::CONTROL_PATTERN, $content) !== 1) {
+                    $violations[] = $view.': label without control: '.trim($content);
+                }
+
+                continue;
+            }
+
+            if (! str_contains($matches[1], '{{') && ! in_array($matches[1], $ids, true)) {
+                $violations[] = $view.': no labelable control with id '.$matches[1];
+            }
+        }
+
+        return $violations;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function unnamedControls(string $view, string $source): array
+    {
+        $violations = [];
+        $ids = $this->staticIds($source);
+        preg_match_all('/<label\b[^>]*\bfor="([^"]*)"/', $source, $labelTargets);
+        preg_match_all('/<label\b.*?<\/label>/s', $source, $wrappingLabels, PREG_OFFSET_CAPTURE);
+        preg_match_all('/<(?:input|select|textarea)\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>/', $source, $controls, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        foreach ($controls as [[$control, $offset], [$attributes]]) {
+            if (preg_match('/type="(hidden|submit|button|reset|image)"|name="website"/', $attributes) === 1) {
+                continue;
+            }
+
+            if (preg_match('/(?<![\w:-])(?:aria-label|title)="\s*[^"\s][^"]*"/', $attributes) === 1) {
+                continue;
+            }
+
+            if (preg_match('/aria-labelledby="([^"]*)"/', $attributes, $labelledBy) === 1) {
+                $references = preg_split('/\s+/', trim($labelledBy[1]), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                $hasValidReferences = $references !== [] && array_diff(
+                    array_filter($references, fn (string $reference): bool => ! str_contains($reference, '{{')),
+                    $ids,
+                ) === [];
+
+                if ($hasValidReferences) {
+                    continue;
+                }
+            }
+
+            if (preg_match('/(?<![\w:-])id="([^"]*)"/', $attributes, $id) === 1 && in_array($id[1], $labelTargets[1], true)) {
+                continue;
+            }
+
+            foreach ($wrappingLabels[0] as [$label, $labelOffset]) {
+                if ($offset > $labelOffset && $offset < $labelOffset + strlen($label)) {
+                    continue 2;
+                }
+            }
+
+            $violations[] = $view.': '.$control;
+        }
+
+        return $violations;
+    }
+
+    /**
+     * Ids of the elements a label can target: button, meter, output, progress, select, textarea and non-hidden inputs.
+     *
+     * @return list<string>
+     */
+    private function labelableIds(string $source): array
+    {
+        preg_match_all('/<(?:input|button|meter|output|progress|select|textarea)\b((?:[^>"\']|"[^"]*"|\'[^\']*\')*)>/', $source, $elements);
+
+        $ids = [];
+
+        foreach ($elements[1] as $attributes) {
+            if (preg_match('/type="hidden"/', $attributes) !== 1 && preg_match('/(?<![\w:-])id="([^"]*)"/', $attributes, $id) === 1) {
+                $ids[] = $id[1];
+            }
+        }
+
+        return $ids;
     }
 
     /**
