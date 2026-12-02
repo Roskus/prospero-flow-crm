@@ -33,8 +33,8 @@ COPY ./conf.d/xdebug.ini /usr/local/etc/php/conf.d/xdebug.ini
 
 # Install msodbcsql18 and tools
 RUN apt-get update && apt-get --no-install-recommends install -y gnupg2 && \
-    curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
-    curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list -o /etc/apt/sources.list.d/mssql-release.list && \
+    curl --proto '=https' --tlsv1.2 -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg && \
+    curl --proto '=https' --tlsv1.2 -fsSL https://packages.microsoft.com/config/debian/12/prod.list -o /etc/apt/sources.list.d/mssql-release.list && \
     apt-get update && ACCEPT_EULA=Y apt-get --no-install-recommends install -y unixodbc-dev msodbcsql18 \
     && apt-get clean
 
@@ -58,6 +58,9 @@ RUN mkdir -p /var/www/.composer/cache && \
 #    && echo $user ALL=\(root\) NOPASSWD:ALL > /infrastructure/sudoers.d/$USERNAME \
 #    && chmod 0440 /infrastructure/sudoers.d/$USERNAME
 
+# Development image: docker-compose.yml mounts the project as a volume (.:/var/www/crm/),
+# so code changes apply without rebuilding. The build context is infrastructure/etc/php,
+# so this ADD only copies that folder (Dockerfile and conf.d), never the project secrets.
 ADD . /var/www/crm/
 
 # Chage permissions
