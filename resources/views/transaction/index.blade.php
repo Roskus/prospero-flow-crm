@@ -104,16 +104,16 @@
                 <table class="table table-bordered table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Issue date') }}</th>
-                            <th>{{ __('Name') }}</th>
-                            <th>{{ __('Type') }}</th>
-                            <th>{{ __('Category') }}</th>
-                            <th>{{ __('Reference') }}</th>
-                            <th>{{ __('Amount') }}</th>
-                            <th>{{ __('Due date') }}</th>
-                            <th>{{ __('Payment date') }}</th>
-                            <th>{{ __('Status') }}</th>
-                            <th></th>
+                            <th scope="col">{{ __('Issue date') }}</th>
+                            <th scope="col">{{ __('Name') }}</th>
+                            <th scope="col">{{ __('Type') }}</th>
+                            <th scope="col">{{ __('Category') }}</th>
+                            <th scope="col">{{ __('Reference') }}</th>
+                            <th scope="col">{{ __('Amount') }}</th>
+                            <th scope="col">{{ __('Due date') }}</th>
+                            <th scope="col">{{ __('Payment date') }}</th>
+                            <th scope="col">{{ __('Status') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody>

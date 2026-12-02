@@ -7,9 +7,9 @@
             <table class="table table-striped table-bordered table-hover">
             <thead>
             <tr>
-                <th>{{ __('Message') }}</th>
-                <th>{{ __('Date') }}</th>
-                <th>{{ __('Action') }}</th>
+                <th scope="col">{{ __('Message') }}</th>
+                <th scope="col">{{ __('Date') }}</th>
+                <th scope="col">{{ __('Action') }}</th>
             </tr>
             </thead>
             <tbody>

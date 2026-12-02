@@ -28,12 +28,12 @@
             <table class="table table-bordered table-sm table-striped">
             <thead>
             <tr>
-                <th>{{ __('Day') }}</th>
-                <th>{{ __('Start') }}</th>
-                <th>{{ __('End') }}</th>
-                <th>{{ __('Hours') }}</th>
-                <th>{{ __('Type') }}</th>
-                <th></th>
+                <th scope="col">{{ __('Day') }}</th>
+                <th scope="col">{{ __('Start') }}</th>
+                <th scope="col">{{ __('End') }}</th>
+                <th scope="col">{{ __('Hours') }}</th>
+                <th scope="col">{{ __('Type') }}</th>
+                <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
             </tr>
             </thead>
             <tbody>

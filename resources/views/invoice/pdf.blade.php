@@ -11,7 +11,7 @@
         td, th { padding: 4px 6px; }
         .table-bordered th, .table-bordered td { border: 1px solid #ccc; }
         .table-bordered thead th { background: #f0f0f0; text-align: left; }
-        .invoice-items tfoot th { background: #f7f7f7; }
+        .invoice-items tfoot th, .invoice-items tfoot td { background: #f7f7f7; }
         h2 { font-size: 18px; }
         .section-title { font-size: 13px; font-weight: bold; margin: 10px 0 4px; }
     </style>

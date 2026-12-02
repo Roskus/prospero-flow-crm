@@ -11,12 +11,12 @@
 <table class="table table-sm table-striped annual-months">
     <thead>
     <tr>
-        <th>{{ __('Month') }}</th>
-        <th class="text-end">{{ $year }}</th>
-        <th class="text-end">{{ __('Orders') }}</th>
-        <th class="text-end">{{ $year - 1 }}</th>
-        <th class="text-end">{{ __('Orders') }}</th>
-        <th class="text-end">{{ __('Change') }}</th>
+        <th scope="col">{{ __('Month') }}</th>
+        <th scope="col" class="text-end">{{ $year }}</th>
+        <th scope="col" class="text-end">{{ __('Orders') }}</th>
+        <th scope="col" class="text-end">{{ $year - 1 }}</th>
+        <th scope="col" class="text-end">{{ __('Orders') }}</th>
+        <th scope="col" class="text-end">{{ __('Change') }}</th>
     </tr>
     </thead>
     <tbody>
@@ -39,10 +39,10 @@
         <table class="table table-sm annual-products">
             <thead>
             <tr>
-                <th>#</th>
-                <th>{{ __('Product') }}</th>
-                <th class="text-end">{{ __('Quantity') }}</th>
-                <th class="text-end">{{ __('Sales') }}</th>
+                <th scope="col">#</th>
+                <th scope="col">{{ __('Product') }}</th>
+                <th scope="col" class="text-end">{{ __('Quantity') }}</th>
+                <th scope="col" class="text-end">{{ __('Sales') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -64,10 +64,10 @@
         <table class="table table-sm annual-customers">
             <thead>
             <tr>
-                <th>#</th>
-                <th>{{ __('Customer') }}</th>
-                <th class="text-end">{{ __('Orders') }}</th>
-                <th class="text-end">{{ __('Sales') }}</th>
+                <th scope="col">#</th>
+                <th scope="col">{{ __('Customer') }}</th>
+                <th scope="col" class="text-end">{{ __('Orders') }}</th>
+                <th scope="col" class="text-end">{{ __('Sales') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -90,9 +90,9 @@
 <table class="table table-sm annual-sellers">
     <thead>
     <tr>
-        <th>{{ __('Seller') }}</th>
-        <th class="text-end">{{ __('Orders') }}</th>
-        <th class="text-end">{{ __('Sales') }}</th>
+        <th scope="col">{{ __('Seller') }}</th>
+        <th scope="col" class="text-end">{{ __('Orders') }}</th>
+        <th scope="col" class="text-end">{{ __('Sales') }}</th>
     </tr>
     </thead>
     <tbody>

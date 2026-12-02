@@ -109,13 +109,13 @@
         <table class="table table-bordered table-striped table-hover">
             <thead>
             <tr>
-                <th>SKU/EAN</th>
-                <th width="60%">{{ __('Product') }}</th>
-                <th>{{ __('Price') }}</th>
-                <th>{{ __('Tax') }}</th>
-                <th>{{ __('Quantity') }}</th>
-                <th>{{ __('Discount') }}</th>
-                <th>{{ __('Subtotal') }}</th>
+                <th scope="col">SKU/EAN</th>
+                <th scope="col" width="60%">{{ __('Product') }}</th>
+                <th scope="col">{{ __('Price') }}</th>
+                <th scope="col">{{ __('Tax') }}</th>
+                <th scope="col">{{ __('Quantity') }}</th>
+                <th scope="col">{{ __('Discount') }}</th>
+                <th scope="col">{{ __('Subtotal') }}</th>
             </tr>
             </thead>
             <tbody id="order-items">
@@ -145,14 +145,14 @@
             </tbody>
             <tfoot>
             <tr>
-                <th colspan="5">&nbsp;</th>
-                <th class="text-right">{{ __('Taxes') }}</th>
-                <th>{{ App\Helpers\CurrencyHelper::symbol() }} {{ number_format($order->getTax(), 2, ',', '.') }}</th>
+                <td colspan="5">&nbsp;</td>
+                <th scope="row" class="text-right">{{ __('Taxes') }}</th>
+                <td class="fw-bold">{{ App\Helpers\CurrencyHelper::symbol() }} {{ number_format($order->getTax(), 2, ',', '.') }}</td>
             </tr>
             <tr>
-                <th colspan="5">&nbsp;</th>
-                <th class="text-right">{{ __('Total') }}</th>
-                <th>{{ App\Helpers\CurrencyHelper::symbol() }} {{ number_format($order->getTotal(), 2, ',', '.') }}</th>
+                <td colspan="5">&nbsp;</td>
+                <th scope="row" class="text-right">{{ __('Total') }}</th>
+                <td class="fw-bold">{{ App\Helpers\CurrencyHelper::symbol() }} {{ number_format($order->getTotal(), 2, ',', '.') }}</td>
             </tr>
             </tfoot>
         </table>

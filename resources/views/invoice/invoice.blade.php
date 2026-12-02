@@ -67,15 +67,15 @@
         <table class="table table-sm">
             <thead>
             <tr>
-                <th>SKU/EAN</th>
-                <th>{{ __('Product') }}</th>
-                <th class="text-end">{{ __('Quantity') }}</th>
-                <th class="text-end">{{ __('Price (taxes included)') }}</th>
-                <th class="text-end">{{ __('Discount') }}</th>
-                <th class="text-end">{{ __('Subtotal') }}</th>
-                <th class="text-end">{{ __('Tax') }}</th>
-                <th class="text-end">{{ __('Taxes') }}</th>
-                <th class="text-end">{{ __('Total') }}</th>
+                <th scope="col">SKU/EAN</th>
+                <th scope="col">{{ __('Product') }}</th>
+                <th scope="col" class="text-end">{{ __('Quantity') }}</th>
+                <th scope="col" class="text-end">{{ __('Price (taxes included)') }}</th>
+                <th scope="col" class="text-end">{{ __('Discount') }}</th>
+                <th scope="col" class="text-end">{{ __('Subtotal') }}</th>
+                <th scope="col" class="text-end">{{ __('Tax') }}</th>
+                <th scope="col" class="text-end">{{ __('Taxes') }}</th>
+                <th scope="col" class="text-end">{{ __('Total') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -96,16 +96,16 @@
             </tbody>
             <tfoot>
             <tr>
-                <th colspan="8" class="text-end">{{ __('Subtotal (without taxes)') }}</th>
-                <th class="text-end">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceSubtotal, $order->currency) }}</th>
+                <th scope="row" colspan="8" class="text-end">{{ __('Subtotal (without taxes)') }}</th>
+                <td class="text-end fw-bold">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceSubtotal, $order->currency) }}</td>
             </tr>
             <tr>
-                <th colspan="8" class="text-end">{{ __('Taxes included') }}</th>
-                <th class="text-end">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceTax, $order->currency) }}</th>
+                <th scope="row" colspan="8" class="text-end">{{ __('Taxes included') }}</th>
+                <td class="text-end fw-bold">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceTax, $order->currency) }}</td>
             </tr>
             <tr>
-                <th colspan="8" class="text-end">{{ __('Total') }}</th>
-                <th class="text-end">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceTotal, $order->currency) }}</th>
+                <th scope="row" colspan="8" class="text-end">{{ __('Total') }}</th>
+                <td class="text-end fw-bold">{{ \App\Helpers\CurrencyHelper::formatIn($invoiceTotal, $order->currency) }}</td>
             </tr>
             </tfoot>
         </table>

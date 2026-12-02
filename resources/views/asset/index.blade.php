@@ -73,21 +73,21 @@
                 <table class="table table-bordered table-striped table-hover table-sm align-middle mb-0">
                     <thead>
                         <tr>
-                            <th></th>
-                            <th>{{ __('Code') }}</th>
-                            <th>{{ __('Name') }}</th>
-                            <th>{{ __('Type') }}</th>
-                            <th>{{ __('Brand') }} / {{ __('Model') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Photo') }}</span></th>
+                            <th scope="col">{{ __('Code') }}</th>
+                            <th scope="col">{{ __('Name') }}</th>
+                            <th scope="col">{{ __('Type') }}</th>
+                            <th scope="col">{{ __('Brand') }} / {{ __('Model') }}</th>
                             @if($isVehicle)
-                                <th>{{ __('License plate') }}</th>
+                                <th scope="col">{{ __('License plate') }}</th>
                             @else
-                                <th>{{ __('Line') }}</th>
+                                <th scope="col">{{ __('Line') }}</th>
                             @endif
-                            <th>{{ __('Status') }}</th>
-                            <th>{{ __('Branch') }}</th>
-                            <th>{{ __('Assigned to') }}</th>
-                            <th>{{ __('Due dates') }}</th>
-                            <th></th>
+                            <th scope="col">{{ __('Status') }}</th>
+                            <th scope="col">{{ __('Branch') }}</th>
+                            <th scope="col">{{ __('Assigned to') }}</th>
+                            <th scope="col">{{ __('Due dates') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody>

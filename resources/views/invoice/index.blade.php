@@ -35,16 +35,16 @@
             <table class="table table-bordered table-striped table-hover table-condensed">
             <thead>
             <tr>
-                <th>{{ __('Number') }}</th>
+                <th scope="col">{{ __('Number') }}</th>
                 @if($branches->isNotEmpty())
-                <th>{{ __('Branch') }}</th>
+                <th scope="col">{{ __('Branch') }}</th>
                 @endif
-                <th>{{ __('Customer') }}</th>
-                <th>{{ __('Issue date') }}</th>
-                <th>{{ __('Due date') }}</th>
-                <th class="text-end">{{ __('Total') }}</th>
-                <th class="text-end">{{ __('Balance') }}</th>
-                <th>{{ __('Status') }}</th>
+                <th scope="col">{{ __('Customer') }}</th>
+                <th scope="col">{{ __('Issue date') }}</th>
+                <th scope="col">{{ __('Due date') }}</th>
+                <th scope="col" class="text-end">{{ __('Total') }}</th>
+                <th scope="col" class="text-end">{{ __('Balance') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
             </tr>
             </thead>
             <tbody>

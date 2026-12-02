@@ -9,14 +9,14 @@
             <table class="table table-striped table-bordered table-hover table-sm">
             <thead>
             <tr>
-                <th>{{ __('Employee') }}</th>
-                <th>{{ __('Type') }}</th>
-                <th>{{ __('From') }}</th>
-                <th>{{ __('To') }}</th>
-                <th>{{ __('Days') }}</th>
-                <th>{{ __('Reason') }}</th>
-                <th>{{ __('Attachment') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Employee') }}</th>
+                <th scope="col">{{ __('Type') }}</th>
+                <th scope="col">{{ __('From') }}</th>
+                <th scope="col">{{ __('To') }}</th>
+                <th scope="col">{{ __('Days') }}</th>
+                <th scope="col">{{ __('Reason') }}</th>
+                <th scope="col">{{ __('Attachment') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

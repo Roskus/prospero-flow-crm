@@ -16,15 +16,15 @@
             <table class="table table-bordered table-striped table-hover">
             <thead>
             <tr>
-                <th>{{ __('Name') }}</th>
-                <th>{{ __('Business name') }}</th>
-                <th>{{ __('Phone') }}</th>
-                <th>{{ __('Mobile') }}</th>
-                <th>Email</th>
-                <th>{{ __('Website') }}</th>
-                <th>{{ __('Country') }}</th>
-                <th>{{ __('Status') }}</th>
-                <th>{{ __('Updated at') }}</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">{{ __('Business name') }}</th>
+                <th scope="col">{{ __('Phone') }}</th>
+                <th scope="col">{{ __('Mobile') }}</th>
+                <th scope="col">Email</th>
+                <th scope="col">{{ __('Website') }}</th>
+                <th scope="col">{{ __('Country') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
+                <th scope="col">{{ __('Updated at') }}</th>
             </tr>
             </thead>
             <tbody>

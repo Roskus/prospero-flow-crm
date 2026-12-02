@@ -32,24 +32,24 @@
             <caption>{{ __('Company list') }}</caption>
             <thead>
             <tr>
-                <th>#ID</th>
-                <th>Logo</th>
-                <th>{{ __('Name') }}</th>
-                <th>{{ __('Business name') }}</th>
-                <th>{{ __('Tax identification') }}</th>
-                <th>{{ __('Phone') }}</th>
-                <th>E-mail</th>
-                <th>{{ __('Website') }}</th>
-                <th>{{ __('Country') }}</th>
-                <th>{{ __('Currency') }}</th>
-                <th>{{ __('Status') }}</th>
+                <th scope="col">#ID</th>
+                <th scope="col">Logo</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">{{ __('Business name') }}</th>
+                <th scope="col">{{ __('Tax identification') }}</th>
+                <th scope="col">{{ __('Phone') }}</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">{{ __('Website') }}</th>
+                <th scope="col">{{ __('Country') }}</th>
+                <th scope="col">{{ __('Currency') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
                 @hasanyrole('SuperAdmin|CompanyAdmin|MultiCompanyAdmin')
-                <th>{{ __('Managed by') }}</th>
-                <th class="text-center">{{ __('Companies quota') }}</th>
+                <th scope="col">{{ __('Managed by') }}</th>
+                <th scope="col" class="text-center">{{ __('Companies quota') }}</th>
                 @endhasanyrole
-                <th>{{ __('Created at') }}</th>
-                <th>{{ __('Updated at') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Created at') }}</th>
+                <th scope="col">{{ __('Updated at') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

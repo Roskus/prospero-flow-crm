@@ -15,18 +15,18 @@
             <caption></caption>
             <thead>
             <tr>
-                <th>{{ __('Name') }}</th>
-                <th>{{ __('Subject') }}</th>
-                <th>{{ __('From') }}</th>
-                <th>{{ __('Recipients') }}</th>
-                <th>{{ __('Tags') }}</th>
-                <th>{{ __('Created at') }}</th>
-                <th>{{ __('Updated at') }}</th>
-                <th>{{ __('Schedule at') }}</th>
-                <th>{{ __('Delivered at') }}</th>
-                <th>{{ __('Emails sent') }}</th>
-                <th>{{ __('Status') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">{{ __('Subject') }}</th>
+                <th scope="col">{{ __('From') }}</th>
+                <th scope="col">{{ __('Recipients') }}</th>
+                <th scope="col">{{ __('Tags') }}</th>
+                <th scope="col">{{ __('Created at') }}</th>
+                <th scope="col">{{ __('Updated at') }}</th>
+                <th scope="col">{{ __('Schedule at') }}</th>
+                <th scope="col">{{ __('Delivered at') }}</th>
+                <th scope="col">{{ __('Emails sent') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

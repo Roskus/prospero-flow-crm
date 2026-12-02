@@ -17,10 +17,10 @@
                     <table class="table table-sm table-hover table-striped align-middle">
                         <thead>
                             <tr>
-                                <th>{{ __('Code') }}</th>
-                                <th>{{ __('Name') }}</th>
-                                <th>{{ __('Symbol') }}</th>
-                                <th>{{ __('Exchange rate') }}</th>
+                                <th scope="col">{{ __('Code') }}</th>
+                                <th scope="col">{{ __('Name') }}</th>
+                                <th scope="col">{{ __('Symbol') }}</th>
+                                <th scope="col">{{ __('Exchange rate') }}</th>
                             </tr>
                         </thead>
                         <tbody>

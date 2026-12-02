@@ -84,13 +84,13 @@
                 <table class="table table-bordered table-striped table-hover">
                 <thead>
                     <tr>
-                        <th width="50%">{{ __('Product') }}</th>
-                        <th>{{ __('Price') }}</th>
-                        <th>{{ __('Tax') }}</th>
-                        <th>{{ __('Quantity') }}</th>
-                        <th>{{ __('Discount') }}</th>
-                        <th>{{ __('Subtotal') }}</th>
-                        <th></th>
+                        <th scope="col" width="50%">{{ __('Product') }}</th>
+                        <th scope="col">{{ __('Price') }}</th>
+                        <th scope="col">{{ __('Tax') }}</th>
+                        <th scope="col">{{ __('Quantity') }}</th>
+                        <th scope="col">{{ __('Discount') }}</th>
+                        <th scope="col">{{ __('Subtotal') }}</th>
+                        <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody id="order-items">
@@ -131,18 +131,18 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th colspan="4">&nbsp;</th>
-                        <th class="text-right">{{ __('Taxes') }}</th>
-                        <th>{{ number_format($order->getTax(), 2, '.', '') }}</th>
-                        <th></th>
+                        <td colspan="4">&nbsp;</td>
+                        <th scope="row" class="text-right">{{ __('Taxes') }}</th>
+                        <td class="fw-bold">{{ number_format($order->getTax(), 2, '.', '') }}</td>
+                        <td></td>
                     </tr>
                     <tr>
-                        <th colspan="4">&nbsp;</th>
-                        <th class="text-right">{{ __('Total') }}</th>
-                        <th>
+                        <td colspan="4">&nbsp;</td>
+                        <th scope="row" class="text-right">{{ __('Total') }}</th>
+                        <td>
                             <input type="number" name="total" id="total" value="{{ $order->getTotal() }}" aria-label="{{ __('Total') }}" readonly="readonly" step="0.01" class="form-control form-control-lg" style="max-width: 200px">
-                        </th>
-                        <th></th>
+                        </td>
+                        <td></td>
                     </tr>
                 </tfoot>
                 </table>

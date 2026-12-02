@@ -164,13 +164,13 @@
                         <table class="table table-sm table-striped mb-0">
                             <thead>
                                 <tr>
-                                    <th>{{ __('Date') }}</th>
-                                    <th>{{ __('Type') }}</th>
-                                    <th>{{ __('Description') }}</th>
-                                    <th>{{ __('Supplier') }}</th>
-                                    <th class="text-end">{{ __('Cost') }}</th>
-                                    <th>{{ __('Next due') }}</th>
-                                    @can('update asset')<th></th>@endcan
+                                    <th scope="col">{{ __('Date') }}</th>
+                                    <th scope="col">{{ __('Type') }}</th>
+                                    <th scope="col">{{ __('Description') }}</th>
+                                    <th scope="col">{{ __('Supplier') }}</th>
+                                    <th scope="col" class="text-end">{{ __('Cost') }}</th>
+                                    <th scope="col">{{ __('Next due') }}</th>
+                                    @can('update asset')<th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>@endcan
                                 </tr>
                             </thead>
                             <tbody>

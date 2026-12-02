@@ -31,17 +31,18 @@
             <table class="table table-bordered table-striped">
             <thead>
             <tr>
-                <th>{{ __('Subject') }}</th>
-                <th>{{ __('From') }}</th>
-                <th>{{ __('To') }}</th>
-                <th class="text-center">
-                    <i class="las la-paperclip"></i>
+                <th scope="col">{{ __('Subject') }}</th>
+                <th scope="col">{{ __('From') }}</th>
+                <th scope="col">{{ __('To') }}</th>
+                <th scope="col" class="text-center">
+                    <i class="las la-paperclip" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ __('Attachments') }}</span>
                 </th>
-                <th>{{ __('Created at') }}</th>
-                <th>{{ __('Updated at') }}</th>
-                <th>{{ __('Status') }}</th>
-                <th>{{ __('Opened') }}</th>
-                <th class="text-nowrap">{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Created at') }}</th>
+                <th scope="col">{{ __('Updated at') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
+                <th scope="col">{{ __('Opened') }}</th>
+                <th scope="col" class="text-nowrap">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

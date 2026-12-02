@@ -1,19 +1,19 @@
 <table class="table table-hover table-striped table-sm">
 <thead>
 <tr>
-    <th>{{ __('First name') }}</th>
-    <th>{{ __('Last name') }}</th>
-    <th>{{ __('Job title') }}</th>
-    <th class="text-center">{{ __('Phone') }}</th>
-    <th class="text-center">{{ __('Mobile') }}</th>
-    <th class="text-center">E-mail</th>
-    <th>{{ __('Country') }}</th>
-    <th>{{ __('City') }}</th>
-    <th>{{ __('Notes') }}</th>
-    <th>Social</th>
-    <th>{{ __('Created at') }}</th>
-    <th>{{ __('Updated at') }}</th>
-    <th colspan="text-nowrap">{{ __('Actions') }}</th>
+    <th scope="col">{{ __('First name') }}</th>
+    <th scope="col">{{ __('Last name') }}</th>
+    <th scope="col">{{ __('Job title') }}</th>
+    <th scope="col" class="text-center">{{ __('Phone') }}</th>
+    <th scope="col" class="text-center">{{ __('Mobile') }}</th>
+    <th scope="col" class="text-center">E-mail</th>
+    <th scope="col">{{ __('Country') }}</th>
+    <th scope="col">{{ __('City') }}</th>
+    <th scope="col">{{ __('Notes') }}</th>
+    <th scope="col">Social</th>
+    <th scope="col">{{ __('Created at') }}</th>
+    <th scope="col">{{ __('Updated at') }}</th>
+    <th scope="col" colspan="text-nowrap">{{ __('Actions') }}</th>
 </tr>
 </thead>
 <tbody>

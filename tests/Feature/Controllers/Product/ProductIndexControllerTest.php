@@ -23,7 +23,7 @@ class ProductIndexControllerTest extends TestCase
         $response = $this->get('/product');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['<th>SKU</th>', '<th>EAN</th>'], false);
+        $response->assertSeeInOrder(['<th scope="col">SKU</th>', '<th scope="col">EAN</th>'], false);
         $response->assertSeeInOrder(['SKU-001', '8412345678905']);
     }
 

@@ -115,7 +115,7 @@ class OrderAmountTest extends TestCase
         $this->get('/order/update/'.$this->latestOrder()->order_number)
             ->assertOk()
             ->assertSee('<td class="item-subtotal">2000.00</td>', false)
-            ->assertSee('<th>347.11</th>', false);
+            ->assertSee('<td class="fw-bold">347.11</td>', false);
     }
 
     #[Test]

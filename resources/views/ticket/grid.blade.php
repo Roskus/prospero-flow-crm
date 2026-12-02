@@ -2,18 +2,18 @@
     <caption>{{ __('Support ticket list') }}</caption>
     <thead>
     <tr>
-        <th>#ID</th>
-        <th>{{ __('Title') }}</th>
-        <th>{{ __('Customer') }}</th>
-        <th>{{ __('Created by') }}</th>
-        <th>{{ __('Assigned to') }}</th>
-        <th>{{ __('Order') }}</th>
-        <th>{{ __('Type') }}</th>
-        <th>{{ __('Priority') }}</th>
-        <th>{{ __('Status') }}</th>
-        <th>{{ __('Created at') }}</th>
-        <th>{{ __('Updated at') }}</th>
-        <th>{{ __('Actions') }}</th>
+        <th scope="col">#ID</th>
+        <th scope="col">{{ __('Title') }}</th>
+        <th scope="col">{{ __('Customer') }}</th>
+        <th scope="col">{{ __('Created by') }}</th>
+        <th scope="col">{{ __('Assigned to') }}</th>
+        <th scope="col">{{ __('Order') }}</th>
+        <th scope="col">{{ __('Type') }}</th>
+        <th scope="col">{{ __('Priority') }}</th>
+        <th scope="col">{{ __('Status') }}</th>
+        <th scope="col">{{ __('Created at') }}</th>
+        <th scope="col">{{ __('Updated at') }}</th>
+        <th scope="col">{{ __('Actions') }}</th>
     </tr>
     </thead>
     <tbody>

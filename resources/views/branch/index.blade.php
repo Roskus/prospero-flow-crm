@@ -17,13 +17,13 @@
                 <table class="table table-bordered table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Code') }}</th>
-                            <th>{{ __('Name') }}</th>
-                            <th>{{ __('Address') }}</th>
-                            <th>{{ __('Phone') }}</th>
-                            <th>E-mail</th>
+                            <th scope="col">{{ __('Code') }}</th>
+                            <th scope="col">{{ __('Name') }}</th>
+                            <th scope="col">{{ __('Address') }}</th>
+                            <th scope="col">{{ __('Phone') }}</th>
+                            <th scope="col">E-mail</th>
                             @can('update company')
-                            <th></th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                             @endcan
                         </tr>
                     </thead>

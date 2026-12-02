@@ -14,8 +14,8 @@
             <table class="table table-bordered table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th>{{ __('Name') }}</th>
-                    <th>{{ __('Actions')}}</th>
+                    <th scope="col">{{ __('Name') }}</th>
+                    <th scope="col">{{ __('Actions')}}</th>
                 </tr>
             </thead>
             <tbody>

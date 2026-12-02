@@ -50,9 +50,9 @@
             <table class="table table-striped table-bordered table-hover table-sm">
             <thead>
             <tr>
-                <th>{{ __('Date') }}</th>
-                <th>{{ __('Name') }}</th>
-                <th>{{ __('Actions') }}</th>
+                <th scope="col">{{ __('Date') }}</th>
+                <th scope="col">{{ __('Name') }}</th>
+                <th scope="col">{{ __('Actions') }}</th>
             </tr>
             </thead>
             <tbody>

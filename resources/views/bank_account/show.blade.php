@@ -108,14 +108,14 @@
                 <table class="table table-bordered table-striped table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Issue date') }}</th>
-                            <th>{{ __('Name') }}</th>
-                            <th>{{ __('Type') }}</th>
-                            <th>{{ __('Category') }}</th>
-                            <th>{{ __('Reference') }}</th>
-                            <th class="text-end">{{ __('Amount') }}</th>
-                            <th>{{ __('Status') }}</th>
-                            <th>{{ __('Payment date') }}</th>
+                            <th scope="col">{{ __('Issue date') }}</th>
+                            <th scope="col">{{ __('Name') }}</th>
+                            <th scope="col">{{ __('Type') }}</th>
+                            <th scope="col">{{ __('Category') }}</th>
+                            <th scope="col">{{ __('Reference') }}</th>
+                            <th scope="col" class="text-end">{{ __('Amount') }}</th>
+                            <th scope="col">{{ __('Status') }}</th>
+                            <th scope="col">{{ __('Payment date') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -178,12 +178,12 @@
                 <table class="table table-bordered table-striped mb-0">
                     <thead>
                         <tr>
-                            <th>{{ __('Network') }}</th>
-                            <th>{{ __('Type') }}</th>
-                            <th>{{ __('Cardholder name') }}</th>
-                            <th>{{ __('Number') }}</th>
-                            <th>{{ __('Expires') }}</th>
-                            <th></th>
+                            <th scope="col">{{ __('Network') }}</th>
+                            <th scope="col">{{ __('Type') }}</th>
+                            <th scope="col">{{ __('Cardholder name') }}</th>
+                            <th scope="col">{{ __('Number') }}</th>
+                            <th scope="col">{{ __('Expires') }}</th>
+                            <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
                     <tbody>
