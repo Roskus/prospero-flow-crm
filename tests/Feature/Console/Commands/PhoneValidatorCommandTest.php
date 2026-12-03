@@ -82,4 +82,19 @@ class PhoneValidatorCommandTest extends TestCase
 
         $this->assertTrue((bool) $contact->fresh()->phone_verified);
     }
+
+    #[Test]
+    public function a_phone_changed_while_the_command_runs_is_not_marked_as_verified(): void
+    {
+        $contact = Contact::factory()->create(['country_id' => 'gb', 'phone' => '447847430288', 'mobile' => null]);
+        Contact::retrieved(function (Contact $retrieved) use ($contact): void {
+            Contact::query()->whereKey($contact->id)->toBase()->update(['phone' => '123']);
+        });
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $stored = Contact::query()->whereKey($contact->id)->toBase()->first(['phone', 'phone_verified']);
+        $this->assertSame('123', $stored->phone);
+        $this->assertFalse((bool) $stored->phone_verified);
+    }
 }

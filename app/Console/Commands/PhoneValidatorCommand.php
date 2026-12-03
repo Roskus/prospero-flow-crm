@@ -73,13 +73,11 @@ class PhoneValidatorCommand extends Command
         $validated = 0;
 
         foreach ($records as $record) {
+            $phone = (string) $record->getAttribute($field);
+
             try {
-                $number = $phoneUtil->parse((string) $record->getAttribute($field), $this->region($record));
-                if ($phoneUtil->isValidNumber($number)) {
-                    $record->setAttribute($verificationField, true);
-                    $record->timestamps = false;
-                    $record->save();
-                    $validated++;
+                if ($phoneUtil->isValidNumber($phoneUtil->parse($phone, $this->region($record)))) {
+                    $validated += $this->markVerified($model, $record->getKey(), $field, $phone, $verificationField);
                 }
             } catch (NumberParseException) {
                 $this->error("Error parsing {$field} of ".class_basename($model)." ID {$record->getKey()}");
@@ -87,6 +85,17 @@ class PhoneValidatorCommand extends Command
         }
 
         return $validated;
+    }
+
+    /**
+     * Marks the phone as verified only if it is still the number that was validated: a user may have
+     * changed it since the record was read. Written without touching the last update date.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private function markVerified(string $model, mixed $key, string $field, string $phone, string $verificationField): int
+    {
+        return $model::query()->whereKey($key)->where($field, $phone)->toBase()->update([$verificationField => true]);
     }
 
     /**
