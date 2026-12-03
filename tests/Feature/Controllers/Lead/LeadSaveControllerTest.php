@@ -233,7 +233,7 @@ class LeadSaveControllerTest extends TestCase
 
         $html = $this->get("/lead/update/$lead->id")->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<input type="checkbox" name="opt_in"[^>]*role="switch"\s*>/', $html);
+        $this->assertMatchesRegularExpression('/<input type="checkbox" name="opt_in"(?![^>]*checked)[^>]*>/', $html);
     }
 
     /**

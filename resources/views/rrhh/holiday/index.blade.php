@@ -61,8 +61,14 @@
                 <td>{{ $holiday->date->format('Y-m-d') }}</td>
                 <td>{{ $holiday->name }}</td>
                 <td class="text-nowrap">
-                    <a href="#" class="btn btn-xs btn-warning text-white" onclick="editHoliday({{ $holiday->id }}, '{{ $holiday->date->format('Y-m-d') }}', '{{ addslashes($holiday->name) }}'); return false;"><i class="las la-pen"></i></a>
-                    <a onclick="if(!confirm('{{ __('Are you sure?') }}')) return false; window.location='{{ url("/rrhh/holidays/delete/{$holiday->id}") }}'" class="btn btn-xs btn-danger"><i class="las la-trash-alt"></i></a>
+                    <button type="button" class="btn btn-xs btn-warning text-white" title="{{ __('Edit') }}"
+                            onclick="editHoliday(this.dataset.id, this.dataset.date, this.dataset.name)"
+                            data-id="{{ $holiday->id }}" data-date="{{ $holiday->date->format('Y-m-d') }}" data-name="{{ $holiday->name }}"><i class="las la-pen"></i></button>
+                    <form action="{{ url("/rrhh/holidays/delete/{$holiday->id}") }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('Are you sure?') }}')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}"><i class="las la-trash-alt"></i></button>
+                    </form>
                 </td>
             </tr>
             @endforeach
