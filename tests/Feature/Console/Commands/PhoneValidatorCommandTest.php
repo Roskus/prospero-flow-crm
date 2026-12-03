@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Console\Commands;
 
+use App\Models\Company;
+use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Lead;
+use App\Models\Supplier\SupplierContact;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -43,5 +46,40 @@ class PhoneValidatorCommandTest extends TestCase
         $this->artisan('crm:phone:validate')->assertSuccessful();
 
         $this->assertFalse((bool) $customer->fresh()->phone_verified);
+    }
+
+    #[Test]
+    public function it_verifies_the_valid_phones_of_contacts(): void
+    {
+        $contact = Contact::factory()->create(['country_id' => 'gb', 'phone' => '447847430288', 'mobile' => '123']);
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $contact->refresh();
+        $this->assertTrue((bool) $contact->phone_verified);
+        $this->assertFalse((bool) $contact->mobile_verified);
+    }
+
+    #[Test]
+    public function it_verifies_the_valid_phones_of_supplier_contacts(): void
+    {
+        $contact = SupplierContact::factory()->create(['country_id' => 'gb', 'phone' => '447847430288', 'mobile' => '123']);
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $contact->refresh();
+        $this->assertTrue((bool) $contact->phone_verified);
+        $this->assertFalse((bool) $contact->mobile_verified);
+    }
+
+    #[Test]
+    public function a_record_without_a_country_is_read_with_the_country_of_its_company(): void
+    {
+        $company = Company::factory()->create(['country_id' => 'gb']);
+        $contact = Contact::factory()->create(['company_id' => $company->id, 'country_id' => null, 'phone' => '07847430288', 'mobile' => null]);
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $this->assertTrue((bool) $contact->fresh()->phone_verified);
     }
 }

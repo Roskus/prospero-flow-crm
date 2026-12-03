@@ -96,57 +96,14 @@ class CustomerImportSaveController extends MainController
     private function mapRowToCustomer(array $data, array $columnMap): Customer
     {
         $customer = new Customer;
-
         $customer->company_id = Auth::user()->company_id;
 
         foreach ($columnMap as $column => $index) {
-            if (in_array($column, self::SKIP_COLUMNS, true)) {
+            if (in_array($column, self::SKIP_COLUMNS, true) || ! isset($data[$index])) {
                 continue;
             }
 
-            if (! isset($data[$index])) {
-                continue;
-            }
-
-            $value = $data[$index];
-
-            if (in_array($column, ['phone', 'phone2', 'mobile'], true)) {
-                $value = str_replace([' ', '(', ')', '.', '-', '/', '|'], '', $value);
-            }
-
-            if ($column === 'email2' && empty($value)) {
-                continue;
-            }
-
-            if ($column === 'country_id') {
-                $value = strlen(trim($value)) == 2 ? strtolower(trim($value)) : '';
-            }
-
-            if ($column === 'website') {
-                $value = rtrim($value, '/');
-            }
-
-            if ($column === 'tags') {
-                $value = array_values(array_filter(array_map('trim', explode(',', $value)), fn (string $tag): bool => $tag !== ''));
-
-                if ($value === []) {
-                    continue;
-                }
-            }
-
-            if (in_array($column, self::DATE_COLUMNS, true) && empty($value)) {
-                continue;
-            }
-
-            if ($column === 'industry_id' && $value === '') {
-                continue;
-            }
-
-            if ($column === 'notes') {
-                $value = str_replace(["\r", "\n"], '-', $value);
-            }
-
-            $customer->$column = $value;
+            $customer->$column = $data[$index];
         }
 
         $customer->seller_id = Auth::user()->id;

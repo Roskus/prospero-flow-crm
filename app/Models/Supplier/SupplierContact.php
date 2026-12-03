@@ -8,6 +8,7 @@ use App\Enums\EmailVerificationStatus;
 use App\Models\Company;
 use App\Models\Supplier;
 use App\Traits\HasAddress;
+use App\Traits\ResetsVerificationOnChange;
 use App\Traits\VCard;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,7 @@ class SupplierContact extends Model
 {
     use HasAddress;
     use HasFactory;
+    use ResetsVerificationOnChange;
     use SoftDeletes;
     use VCard;
 
@@ -68,6 +70,18 @@ class SupplierContact extends Model
         'updated_at' => 'date',
         'email_verified' => EmailVerificationStatus::class,
     ];
+
+    /**
+     * @return array<string, array{string, mixed}>
+     */
+    protected function verificationFlags(): array
+    {
+        return [
+            'email' => ['email_verified', EmailVerificationStatus::Pending],
+            'phone' => ['phone_verified', false],
+            'mobile' => ['mobile_verified', false],
+        ];
+    }
 
     public function supplier()
     {

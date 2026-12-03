@@ -13,8 +13,4 @@ trait HasImportColumns
         'latitude', 'longitude', 'opt_in',
         'phone_verified', 'phone2_verified', 'mobile_verified', 'email_verified', 'website_verified',
     ];
-
-    private const array DATE_COLUMNS = [
-        'dob', 'schedule_contact',
-    ];
 }

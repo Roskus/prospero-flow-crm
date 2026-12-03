@@ -69,13 +69,13 @@ class CustomerImportSaveControllerTest extends TestCase
     }
 
     #[Test]
-    public function it_replaces_line_breaks_in_the_imported_notes(): void
+    public function it_keeps_the_line_breaks_of_the_imported_notes(): void
     {
         $csv = "name;country_id;notes\nNoted Corp;es;\"first\nsecond\"\n";
 
         $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)])
             ->assertRedirect('/customer');
 
-        $this->assertSame('first-second', Customer::where('name', 'Noted Corp')->firstOrFail()->notes);
+        $this->assertSame("first\nsecond", Customer::where('name', 'Noted Corp')->firstOrFail()->notes);
     }
 }
