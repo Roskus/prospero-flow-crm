@@ -144,7 +144,7 @@
                 <div class="row mt-3" id="row-invoice">
                     <div class="col-12">
                         <div class="form-check form-switch">
-                            <input type="checkbox" name="show_on_invoice" id="show_on_invoice" value="1" class="form-check-input" role="switch"
+                            <input type="checkbox" name="show_on_invoice" id="show_on_invoice" value="1" class="form-check-input"
                                    @checked(old('show_on_invoice', $bank_account->show_on_invoice))>
                             <label for="show_on_invoice" class="form-check-label">{{ __('Show on invoices') }}</label>
                         </div>

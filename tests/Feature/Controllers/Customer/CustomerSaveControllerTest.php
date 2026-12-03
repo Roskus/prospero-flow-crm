@@ -239,7 +239,7 @@ class CustomerSaveControllerTest extends TestCase
 
         $html = $this->get("/customer/update/$customer->id")->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<input type="checkbox" name="opt_in"[^>]*role="switch"\s*>/', $html);
+        $this->assertMatchesRegularExpression('/<input type="checkbox" name="opt_in"(?![^>]*checked)[^>]*>/', $html);
     }
 
     /**

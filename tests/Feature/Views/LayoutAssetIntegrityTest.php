@@ -43,6 +43,22 @@ class LayoutAssetIntegrityTest extends TestCase
     }
 
     #[Test]
+    public function every_view_loads_the_same_bootstrap_version(): void
+    {
+        $versions = collect(File::allFiles(resource_path('views')))
+            ->flatMap(function ($file): array {
+                preg_match_all('#cdn\.jsdelivr\.net/npm/bootstrap@([^/"]+)/#', $file->getContents(), $matches);
+
+                return $matches[1];
+            })
+            ->unique()
+            ->values()
+            ->all();
+
+        $this->assertSame(['5.3.9'], $versions);
+    }
+
+    #[Test]
     #[DataProvider('layouts')]
     public function every_external_script_and_stylesheet_has_an_integrity_check(string $layout): void
     {
