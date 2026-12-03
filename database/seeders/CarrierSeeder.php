@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
 use App\Models\Carrier;
 use App\Models\Company;
 use App\Services\AssetService;
@@ -12,8 +13,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Loads the mobile carriers of each company's country into its catalog.
- * Carriers the company already has in that country (or without country), or deleted, are left as they are.
+ * Loads into each company's catalog the mobile carriers of every country where it has its head
+ * office or a branch. Carriers the company already has in that country (or without country), or
+ * deleted, are left as they are.
  *
  * php artisan db:seed --class=CarrierSeeder
  */
@@ -70,6 +72,11 @@ class CarrierSeeder extends Seeder
             ['name' => 'Talkmobile', 'website' => 'https://www.talkmobile.co.uk'],
             ['name' => 'VOXI', 'website' => 'https://www.voxi.co.uk'],
         ],
+        'ee' => [
+            ['name' => 'Telia', 'website' => 'https://www.telia.ee'],
+            ['name' => 'Elisa', 'website' => 'https://www.elisa.ee'],
+            ['name' => 'Tele2', 'website' => 'https://tele2.ee'],
+        ],
         'pa' => [
             ['name' => '+Móvil', 'website' => 'https://www.masmovilpanama.com'],
             ['name' => 'Tigo', 'website' => 'https://www.tigo.com.pa'],
@@ -78,9 +85,7 @@ class CarrierSeeder extends Seeder
 
     public function run(): void
     {
-        Company::query()
-            ->whereIn('country_id', array_keys(self::CARRIERS))
-            ->each(fn (Company $company) => $this->seedCompany($company));
+        Company::query()->each(fn (Company $company) => $this->seedCompany($company));
     }
 
     /**
@@ -97,7 +102,29 @@ class CarrierSeeder extends Seeder
 
     private function seedLockedCompany(Company $company): void
     {
-        $countryId = strtolower((string) $company->country_id);
+        foreach ($this->countriesOf($company) as $countryId) {
+            $this->seedCountry($company, $countryId);
+        }
+    }
+
+    /**
+     * Countries of the head office and of the active branches that have carriers to load.
+     *
+     * @return list<string>
+     */
+    private function countriesOf(Company $company): array
+    {
+        return Branch::query()->ofCompany($company->id)->pluck('country_id')
+            ->push($company->country_id)
+            ->map(fn (?string $countryId): string => strtolower((string) $countryId))
+            ->filter(fn (string $countryId): bool => isset(self::CARRIERS[$countryId]))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function seedCountry(Company $company, string $countryId): void
+    {
         $existing = Carrier::withTrashed()
             ->ofCompany($company->id)
             ->where(fn (Builder $query) => $query->where('country_id', $countryId)->orWhereNull('country_id'))
@@ -105,7 +132,7 @@ class CarrierSeeder extends Seeder
             ->map(fn (string $name): string => mb_strtolower($name))
             ->all();
 
-        foreach (self::CARRIERS[$countryId] ?? [] as $carrier) {
+        foreach (self::CARRIERS[$countryId] as $carrier) {
             if (in_array(mb_strtolower($carrier['name']), $existing, true)) {
                 continue;
             }

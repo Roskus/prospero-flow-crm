@@ -77,7 +77,7 @@
                     @if($isDevice)
                         <div class="col-md-3" id="imei-field">
                             <div class="row">
-                                @include('asset._field', ['name' => 'imei', 'label' => __('IMEI'), 'value' => $asset->device?->imei, 'col' => 'col-12', 'attributes' => 'maxlength="17" inputmode="numeric"'])
+                                @include('asset._field', ['name' => 'imei', 'label' => __('IMEI'), 'value' => $asset->device?->imei, 'col' => 'col-12', 'attributes' => 'maxlength="40" inputmode="numeric" autocomplete="off"'])
                             </div>
                         </div>
                     @endif
