@@ -10,7 +10,7 @@
                     <option value=""></option>
                     @php($selectedCarrier = (int) old('carrier_id', $device?->carrier_id))
                     @foreach($carriers as $carrier)
-                        <option value="{{ $carrier->id }}" @selected($selectedCarrier === $carrier->id)>{{ $carrier->name }}</option>
+                        <option value="{{ $carrier->id }}" @selected($selectedCarrier === $carrier->id)>{{ $carrier->name }}@if($carrier->country_id) ({{ strtoupper($carrier->country_id) }})@endif</option>
                     @endforeach
                     @if($device?->carrier?->trashed())
                         <option value="{{ $device->carrier_id }}" @selected($selectedCarrier === $device->carrier_id)>{{ $device->carrier->name }} ({{ __('deleted') }})</option>
@@ -69,6 +69,13 @@
             imei.disabled = !hasLine;
             imei.required = typeSelect.value === 'mobile';
         }
+
+        imei.addEventListener('input', () => {
+            const cleaned = imei.value.replace(/[\s\u00a0\u2000-\u200f\u202f\u205f\u3000\ufeff.\/-]+/g, '');
+            if (cleaned !== imei.value) {
+                imei.value = cleaned;
+            }
+        });
 
         typeSelect.addEventListener('change', togglePhoneLine);
         togglePhoneLine();

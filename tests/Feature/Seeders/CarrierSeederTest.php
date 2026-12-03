@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Seeders;
 
+use App\Models\Branch;
 use App\Models\Carrier;
 use App\Models\Company;
 use Database\Seeders\CarrierSeeder;
@@ -62,5 +63,32 @@ class CarrierSeederTest extends TestCase
 
         $this->assertTrue(Carrier::query()->ofCompany($company->id)->where('name', 'Movistar')->where('country_id', 'es')->exists());
         $this->assertSame(2, Carrier::query()->ofCompany($company->id)->where('name', 'Movistar')->count());
+    }
+
+    #[Test]
+    public function it_loads_the_estonian_carriers(): void
+    {
+        $estonian = Company::factory()->create(['country_id' => 'ee']);
+
+        $this->seed(CarrierSeeder::class);
+
+        $this->assertEqualsCanonicalizing(['Telia', 'Elisa', 'Tele2'], Carrier::query()->ofCompany($estonian->id)->where('country_id', 'ee')->pluck('name')->all());
+    }
+
+    #[Test]
+    public function it_loads_the_carriers_of_every_country_with_an_active_branch(): void
+    {
+        $company = Company::factory()->create(['country_id' => 'fr']);
+        Branch::factory()->forCompany($company)->create(['country_id' => 'ee']);
+        Branch::factory()->forCompany($company)->create(['country_id' => 'ES']);
+        Branch::factory()->forCompany($company)->create(['country_id' => 'ar'])->delete();
+
+        $this->seed(CarrierSeeder::class);
+        $this->seed(CarrierSeeder::class);
+
+        $countries = Carrier::query()->ofCompany($company->id)->pluck('country_id');
+        $this->assertSame(count(CarrierSeeder::CARRIERS['ee']), $countries->filter(fn (string $country): bool => $country === 'ee')->count());
+        $this->assertSame(count(CarrierSeeder::CARRIERS['es']), $countries->filter(fn (string $country): bool => $country === 'es')->count());
+        $this->assertEqualsCanonicalizing(['ee', 'es'], $countries->unique()->values()->all());
     }
 }

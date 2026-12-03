@@ -182,6 +182,23 @@ class AssetControllerTest extends TestCase
     }
 
     #[Test]
+    public function a_pasted_imei_is_saved_without_its_spaces_and_separators(): void
+    {
+        $this->post('/inventory/save', $this->mobileData(['imei' => " 35 693803\u{00A0}564380-9\u{200B}\t"]))->assertSessionHasNoErrors();
+
+        $this->assertSame('356938035643809', Asset::firstOrFail()->device->imei);
+    }
+
+    #[Test]
+    public function the_imei_field_does_not_cut_a_pasted_imei_with_spaces(): void
+    {
+        $html = $this->get('/inventory/device/create')->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match('/<input[^>]*\bname="imei"[^>]*>/', $html, $input));
+        $this->assertStringContainsString('maxlength="40"', $input[0]);
+    }
+
+    #[Test]
     public function the_same_imei_can_exist_in_another_company_and_editing_keeps_it(): void
     {
         Asset::factory()->device(AssetType::Mobile, ['imei' => '356938035643809'])->create();
@@ -200,6 +217,15 @@ class AssetControllerTest extends TestCase
 
         $this->post('/inventory/save', $this->mobileData(['carrier_id' => $foreign->id]))->assertSessionHasErrors('carrier_id');
         $this->post('/inventory/save', $this->mobileData(['carrier_id' => $deleted->id]))->assertSessionHasErrors('carrier_id');
+    }
+
+    #[Test]
+    public function carriers_with_the_same_name_show_their_country_in_the_form(): void
+    {
+        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar', 'country_id' => 'es']);
+        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar', 'country_id' => 'ar']);
+
+        $this->get('/inventory/device/create')->assertOk()->assertSeeInOrder(['Movistar (AR)', 'Movistar (ES)']);
     }
 
     #[Test]
