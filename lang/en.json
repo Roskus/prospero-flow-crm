@@ -823,5 +823,8 @@
     "Step": "Step",
     "Choose language": "Choose language",
     "Port": "Port",
-    "Username": "Username"
+    "Username": "Username",
+    "Rows with problems": "Rows with problems",
+    "Row :row was not imported: :message": "Row :row was not imported: :message",
+    "Row :row: the value of the :column column is not valid and was discarded.": "Row :row: the value of the :column column is not valid and was discarded."
 }

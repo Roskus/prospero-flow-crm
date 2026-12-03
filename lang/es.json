@@ -844,5 +844,8 @@
     "Step": "Paso",
     "Choose language": "Elige el idioma",
     "Port": "Puerto",
-    "Username": "Nombre de usuario"
+    "Username": "Nombre de usuario",
+    "Rows with problems": "Filas con problemas",
+    "Row :row was not imported: :message": "La fila :row no se importó: :message",
+    "Row :row: the value of the :column column is not valid and was discarded.": "Fila :row: el valor de la columna :column no es válido y se descartó."
 }

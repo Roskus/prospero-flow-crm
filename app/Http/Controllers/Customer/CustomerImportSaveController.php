@@ -25,7 +25,7 @@ class CustomerImportSaveController extends MainController
      */
     public function save(ImportRequest $request)
     {
-        $errors = [];
+        $issues = [];
         $file = $request->file('upload');
 
         $filePath = $file->path();
@@ -36,7 +36,7 @@ class CustomerImportSaveController extends MainController
             return redirect(self::CUSTOMER_REDIRECT_URL)->withErrors(__("Can't read uploaded file"));
         }
 
-        $rowCount = 0;
+        $row = 1;
         $successfulImports = 0;
         $separator = $request->input('separator') ?: ';';
 
@@ -51,61 +51,49 @@ class CustomerImportSaveController extends MainController
         $columnMap = $this->buildColumnMap($header);
 
         while (($data = fgetcsv($handle, 0, $separator)) !== false) {
+            $row++;
+
             if (empty($data[0])) {
                 continue;
             }
 
-            $customer = $this->mapRowToCustomer($data, $columnMap);
-
             try {
+                $customer = $this->newCustomer();
+                $invalidColumns = $this->fillFromRow($customer, $data, $columnMap);
                 $customer->save();
                 $successfulImports++;
+
+                foreach ($invalidColumns as $column) {
+                    $issues[] = $this->rowIssue($row, $column);
+                }
             } catch (\Throwable $t) {
-                Log::error($t->getMessage().' | row number:'.($rowCount + 1));
-                $errors[] = __('Error in row :row. Message: :message', ['row' => $rowCount + 1, 'message' => $t->getMessage()]);
+                Log::error($t->getMessage().' | row number:'.$row);
+                $issues[] = $this->rowIssue($row, error: $t);
             }
-            $rowCount++;
         }
         fclose($handle);
 
-        $status = $successfulImports > 0 ? 'success' : 'error';
-        $message = $status === 'success' ? __('Customers imported successfully, with :count errors.', ['count' => count($errors)]) : __('An error occurred while importing customers.');
+        $status = match (true) {
+            $successfulImports === 0 => 'error',
+            $issues !== [] => 'warning',
+            default => 'success',
+        };
+        $message = $successfulImports > 0 ? __('Customers imported successfully, with :count errors.', ['count' => count($issues)]) : __('An error occurred while importing customers.');
 
         $response = [
             'status' => $status,
             'message' => $message,
-            'count' => $rowCount,
+            'count' => $successfulImports,
+            'import_issues' => $issues,
         ];
 
         return redirect(self::CUSTOMER_REDIRECT_URL)->with($response);
     }
 
-    private function buildColumnMap(array $header): array
-    {
-        $map = [];
-
-        foreach ($header as $index => $column) {
-            $column = trim($column);
-
-            $map[$column] = $index;
-        }
-
-        return $map;
-    }
-
-    private function mapRowToCustomer(array $data, array $columnMap): Customer
+    private function newCustomer(): Customer
     {
         $customer = new Customer;
         $customer->company_id = Auth::user()->company_id;
-
-        foreach ($columnMap as $column => $index) {
-            if (in_array($column, self::SKIP_COLUMNS, true) || ! isset($data[$index])) {
-                continue;
-            }
-
-            $customer->$column = $data[$index];
-        }
-
         $customer->seller_id = Auth::user()->id;
 
         return $customer;

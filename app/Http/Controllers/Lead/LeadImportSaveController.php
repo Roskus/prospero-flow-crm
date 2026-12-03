@@ -40,7 +40,9 @@ class LeadImportSaveController extends MainController
             return redirect(self::LEAD_REDIRECT_URL)->withErrors(__("Can't read uploaded file"));
         }
 
+        $row = 1;
         $rowCount = 0;
+        $issues = [];
         $separator = (! empty($request->separator)) ? $request->separator : ';';
 
         $header = fgetcsv($handle, 0, $separator);
@@ -54,56 +56,46 @@ class LeadImportSaveController extends MainController
         $columnMap = $this->buildColumnMap($header);
 
         while (($data = fgetcsv($handle, 0, $separator)) !== false) {
+            $row++;
+
             if (empty($data[0])) {
                 continue;
             }
 
-            $lead = $this->mapRowToLead($data, $columnMap);
-
             try {
+                $lead = $this->newLead();
+                $invalidColumns = $this->fillFromRow($lead, $data, $columnMap);
                 $lead->save();
                 $rowCount++;
+
+                foreach ($invalidColumns as $column) {
+                    $issues[] = $this->rowIssue($row, $column);
+                }
             } catch (\Throwable $t) {
-                Log::error($t->getMessage().' | row number:'.($rowCount + 1));
+                Log::error($t->getMessage().' | row number:'.$row);
+                $issues[] = $this->rowIssue($row, error: $t);
             }
         }
         fclose($handle);
 
-        $status = ($rowCount > 0) ? 'success' : 'error';
+        $status = match (true) {
+            $rowCount === 0 => 'error',
+            $issues !== [] => 'warning',
+            default => 'success',
+        };
 
         return redirect(self::LEAD_REDIRECT_URL)->with([
             'status' => $status,
             'message' => ($rowCount > 0) ? 'Leads imported :count successfully' : 'An error occurred while importing leads',
             'count' => $rowCount,
+            'import_issues' => $issues,
         ]);
     }
 
-    private function buildColumnMap(array $header): array
-    {
-        $map = [];
-
-        foreach ($header as $index => $column) {
-            $column = trim($column);
-
-            $map[$column] = $index;
-        }
-
-        return $map;
-    }
-
-    private function mapRowToLead(array $data, array $columnMap): Lead
+    private function newLead(): Lead
     {
         $lead = new Lead;
         $lead->company_id = Auth::user()->company_id;
-
-        foreach ($columnMap as $column => $index) {
-            if (in_array($column, self::SKIP_COLUMNS, true) || ! isset($data[$index])) {
-                continue;
-            }
-
-            $lead->$column = $data[$index];
-        }
-
         $lead->seller_id = Auth::user()->id;
 
         return $lead;
