@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\EmailVerificationStatus;
 use App\Traits\HasAddress;
+use App\Traits\ResetsVerificationOnChange;
 use App\Traits\VCard;
 use App\ValueObjects\LinkedinProfileUrl;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -36,6 +37,7 @@ class Contact extends Model
 {
     use HasAddress;
     use HasFactory;
+    use ResetsVerificationOnChange;
     use SoftDeletes;
     use VCard;
 
@@ -88,6 +90,18 @@ class Contact extends Model
                     ->orWhereLike('linkedin', '%'.$path.'#%');
             }
         });
+    }
+
+    /**
+     * @return array<string, array{string, mixed}>
+     */
+    protected function verificationFlags(): array
+    {
+        return [
+            'email' => ['email_verified', EmailVerificationStatus::Pending],
+            'phone' => ['phone_verified', false],
+            'mobile' => ['mobile_verified', false],
+        ];
     }
 
     public function lead()

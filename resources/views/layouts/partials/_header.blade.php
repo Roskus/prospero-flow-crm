@@ -15,6 +15,17 @@
     </div>
 @endif
 
+@if(session('import_issues'))
+    <div class="alert alert-warning mt-2">
+        <p class="mb-1 fw-bold">{{ __('Rows with problems') }}</p>
+        <ul class="mb-0">
+            @foreach(session('import_issues') as $issue)
+                <li>{{ $issue }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <header class="mb-3 mt-2 rounded bg-light text-dark d-print-none">
     <div class="m-0 py-1">
         <div class="row">

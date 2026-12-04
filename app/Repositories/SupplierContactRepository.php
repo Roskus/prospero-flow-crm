@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
-use App\Enums\EmailVerificationStatus;
 use App\Helpers\EmailHelper;
 use App\Models\Supplier\SupplierContact;
 use Illuminate\Support\Facades\Auth;
@@ -30,10 +29,7 @@ class SupplierContactRepository
         $contact->extension = $data['contact_extension'] ?? null;
         $contact->mobile = ! empty($data['contact_mobile']) ? $data['contact_mobile'] : null;
         $email = ! empty($data['contact_email']) ? EmailHelper::normalize($data['contact_email']) : null;
-        if ($contact->email !== $email) {
-            $contact->email = $email;
-            $contact->email_verified = EmailVerificationStatus::Pending;
-        }
+        $contact->email = $email;
         $contact->job_title = ! empty($data['contact_job_title']) ? $data['contact_job_title'] : null;
         $contact->linkedin = ! empty($data['contact_linkedin']) ? $data['contact_linkedin'] : null;
         $contact->twitter = ! empty($data['contact_twitter']) ? $data['contact_twitter'] : null;

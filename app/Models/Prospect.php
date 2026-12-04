@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\EmailVerificationStatus;
 use App\Traits\HasAddress;
+use App\Traits\ProspectAttributes;
+use App\Traits\ResetsVerificationOnChange;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,6 +24,8 @@ abstract class Prospect extends Model
     use AuditableWithDeletesTrait;
     use HasAddress;
     use HasFactory;
+    use ProspectAttributes;
+    use ResetsVerificationOnChange;
     use SoftDeletes;
 
     const string OPEN = 'open';
@@ -105,6 +109,22 @@ abstract class Prospect extends Model
 
     protected $with = ['country', 'seller', 'industry', 'company'];
 
+    /**
+     * The website checker only looks at websites whose flag is null, so a changed website goes back to null.
+     *
+     * @return array<string, array{string, mixed}>
+     */
+    protected function verificationFlags(): array
+    {
+        return [
+            'email' => ['email_verified', EmailVerificationStatus::Pending],
+            'phone' => ['phone_verified', false],
+            'phone2' => ['phone2_verified', false],
+            'mobile' => ['mobile_verified', false],
+            'website' => ['website_verified', null],
+        ];
+    }
+
     public function company(): HasOne
     {
         return $this->hasOne(Company::class, 'id', 'company_id');
@@ -143,7 +163,7 @@ abstract class Prospect extends Model
     public function getLatestByCompany(int $company_id, int $limit = 10)
     {
         return static::where('company_id', $company_id)
-            ->orderBy('updated_at', 'DESC')
+            ->orderBy('updated_at', 'desc')
             ->limit($limit)
             ->get();
     }

@@ -69,13 +69,52 @@ class CustomerImportSaveControllerTest extends TestCase
     }
 
     #[Test]
-    public function it_replaces_line_breaks_in_the_imported_notes(): void
+    public function it_keeps_the_line_breaks_of_the_imported_notes(): void
     {
         $csv = "name;country_id;notes\nNoted Corp;es;\"first\nsecond\"\n";
 
         $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)])
             ->assertRedirect('/customer');
 
-        $this->assertSame('first-second', Customer::where('name', 'Noted Corp')->firstOrFail()->notes);
+        $this->assertSame("first\nsecond", Customer::where('name', 'Noted Corp')->firstOrFail()->notes);
+    }
+
+    #[Test]
+    public function a_value_that_is_not_valid_is_discarded_and_reported_with_its_row_and_column(): void
+    {
+        $csv = "name;country_id;dob\nFirst Corp;es;1990-02-20\nBroken Date Corp;es;not-a-date\nLast Corp;es;1985-07-01\n";
+
+        $response = $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)]);
+
+        $response->assertRedirect('/customer');
+        $response->assertSessionHas('status', 'warning');
+        $response->assertSessionHas('count', 3);
+        $response->assertSessionHas('import_issues', [__('Row :row: the value of the :column column is not valid and was discarded.', ['row' => 3, 'column' => 'dob'])]);
+        $this->assertNull(Customer::where('name', 'Broken Date Corp')->firstOrFail()->dob);
+        $this->assertStringStartsWith('1985-07-01', (string) Customer::where('name', 'Last Corp')->firstOrFail()->dob);
+    }
+
+    #[Test]
+    public function a_row_that_cannot_be_saved_is_reported_and_the_next_rows_are_still_imported(): void
+    {
+        $csv = "name;country_id;vat\nFirst Corp;es;\nToo Long Corp;es;".str_repeat('9', 300)."\n\nLast Corp;es;\n";
+
+        $response = $this->post('customer/import/save', ['upload' => UploadedFile::fake()->createWithContent('customers.csv', $csv)]);
+
+        $response->assertRedirect('/customer');
+        $response->assertSessionHas('count', 2);
+        $response->assertSessionHas('import_issues', [__('Row :row was not imported: the value of the :column column is not valid.', ['row' => 3, 'column' => 'vat'])]);
+        $this->assertFalse(Customer::where('name', 'Too Long Corp')->exists());
+        $this->assertTrue(Customer::where('name', 'Last Corp')->exists());
+    }
+
+    #[Test]
+    public function the_problems_of_the_import_are_listed_on_the_page(): void
+    {
+        $this->withSession(['import_issues' => ['Row 3: the value of the dob column is not valid and was discarded.']])
+            ->get('/customer')
+            ->assertOk()
+            ->assertSeeText(__('Rows with problems'))
+            ->assertSeeText('Row 3: the value of the dob column is not valid and was discarded.');
     }
 }
