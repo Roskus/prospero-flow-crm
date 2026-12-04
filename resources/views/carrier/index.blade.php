@@ -3,7 +3,7 @@
 @section('content')
     @include('layouts.partials._header', ['title' => __('Carriers'), 'count' => $carriers->count()])
 
-    @can('update asset')
+    @can('manage global catalog')
     <div class="mb-3">
         <a href="{{ url('/carrier/create') }}" class="btn btn-primary">
             <i class="las la-plus"></i> {{ __('New carrier') }}
@@ -22,9 +22,9 @@
                             <th scope="col">{{ __('Phone') }}</th>
                             <th scope="col">{{ __('Website') }}</th>
                             <th scope="col">{{ __('Devices') }}</th>
-                            @canany(['update asset', 'delete asset'])
+                            @can('manage global catalog')
                             <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
-                            @endcanany
+                            @endcan
                         </tr>
                     </thead>
                     <tbody>
@@ -39,14 +39,11 @@
                                     @endif
                                 </td>
                                 <td>{{ $carrier->devices_count }}</td>
-                                @canany(['update asset', 'delete asset'])
+                                @can('manage global catalog')
                                 <td class="text-nowrap">
-                                    @can('update asset')
                                     <a href="{{ url('/carrier/update/'.$carrier->id) }}" class="btn btn-xs btn-warning" title="{{ __('Edit') }}">
                                         <i class="las la-pen"></i>
                                     </a>
-                                    @endcan
-                                    @can('delete asset')
                                     <form method="POST" action="{{ url('/carrier/delete/'.$carrier->id) }}" class="d-inline"
                                           onsubmit="return confirm('{{ __('Are you sure you want to delete this carrier?') }}')">
                                         @csrf
@@ -55,13 +52,12 @@
                                             <i class="las la-trash"></i>
                                         </button>
                                     </form>
-                                    @endcan
                                 </td>
-                                @endcanany
+                                @endcan
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">{{ __('No carriers found') }}</td>
+                                <td colspan="{{ Auth::user()->can('manage global catalog') ? 6 : 5 }}" class="text-center text-muted py-4">{{ __('No carriers found') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

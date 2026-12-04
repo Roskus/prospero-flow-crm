@@ -10,7 +10,7 @@ use App\Http\Controllers\Carrier\CarrierUpdateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/carrier', [CarrierIndexController::class, 'index'])->name('carrier.index')->can('read asset');
-Route::get('/carrier/create', [CarrierCreateController::class, 'create'])->can('update asset');
-Route::get('/carrier/update/{id}', [CarrierUpdateController::class, 'update'])->can('update asset');
-Route::post('/carrier/save', [CarrierSaveController::class, 'save'])->can('update asset');
-Route::delete('/carrier/delete/{id}', [CarrierDeleteController::class, 'delete'])->can('delete asset');
+Route::get('/carrier/create', [CarrierCreateController::class, 'create'])->can('manage global catalog');
+Route::get('/carrier/update/{id}', [CarrierUpdateController::class, 'update'])->can('manage global catalog');
+Route::post('/carrier/save', [CarrierSaveController::class, 'save'])->can('manage global catalog');
+Route::delete('/carrier/delete/{id}', [CarrierDeleteController::class, 'delete'])->can('manage global catalog');
