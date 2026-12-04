@@ -206,7 +206,7 @@ class AssetSaveRequest extends FormRequest
     }
 
     /**
-     * An active carrier of the company, or the one the device already has even if deleted since.
+     * An active carrier of the catalog, or the one the device already has even if deleted since.
      */
     private function carrierRule(): Closure
     {
@@ -215,7 +215,7 @@ class AssetSaveRequest extends FormRequest
                 return;
             }
 
-            if (! Carrier::query()->ofCompany($this->companyId())->whereKey((int) $value)->exists()) {
+            if (! Carrier::query()->whereKey((int) $value)->exists()) {
                 $fail(__('The selected carrier is not valid.'));
             }
         };

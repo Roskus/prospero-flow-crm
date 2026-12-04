@@ -69,7 +69,9 @@ class AssetService
                 ->where(fn (Builder $query) => $query->whereNull('deleted_at')->orWhere('id', $asset->supplier_id))
                 ->orderBy('name')
                 ->get(['id', 'name', 'deleted_at']),
-            'carriers' => Carrier::query()->ofCompany($company->id)->orderBy('name')->get(['id', 'name']),
+            'carriers' => Carrier::query()->with('country')->orderBy('name')->get(['id', 'name', 'country_id'])
+                ->groupBy(fn (Carrier $carrier): string => $carrier->country?->name ?? '')
+                ->sortKeys(),
             'users' => User::where('company_id', $company->id)->where('active', true)->orderBy('first_name')->orderBy('last_name')->get(['id', 'first_name', 'last_name']),
             'currencies' => $company->usableCurrencies(array_filter([$asset->currency])),
         ];

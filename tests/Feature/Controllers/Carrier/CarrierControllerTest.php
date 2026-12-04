@@ -13,15 +13,15 @@ use Tests\TestCase;
 class CarrierControllerTest extends TestCase
 {
     #[Test]
-    public function it_lists_only_the_carriers_of_the_active_company(): void
+    public function every_company_sees_the_same_catalog(): void
     {
-        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar']);
-        Carrier::factory()->create(['name' => 'Ajena Telecom']);
+        Carrier::factory()->create(['name' => 'Movistar']);
+        Carrier::factory()->create(['name' => 'Telcel', 'country_id' => 'mx']);
+        $reader = User::factory()->create();
+        $reader->givePermissionTo(Permission::findOrCreate('read asset', 'web'));
 
-        $this->get('/carrier')
-            ->assertOk()
-            ->assertSeeText('Movistar')
-            ->assertDontSeeText('Ajena Telecom');
+        $this->get('/carrier')->assertOk()->assertSeeText('Movistar')->assertSeeText('Telcel');
+        $this->actingAs($reader)->get('/carrier')->assertOk()->assertSeeText('Movistar')->assertSeeText('Telcel');
     }
 
     #[Test]
@@ -37,7 +37,6 @@ class CarrierControllerTest extends TestCase
         ])->assertRedirect('/carrier');
 
         $this->assertDatabaseHas('carrier', [
-            'company_id' => $this->user->company_id,
             'name' => 'Vodafone',
             'country_id' => 'es',
             'phone' => '1444',
@@ -62,7 +61,7 @@ class CarrierControllerTest extends TestCase
     #[Test]
     public function it_updates_a_carrier(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Orange']);
+        $carrier = Carrier::factory()->create(['name' => 'Orange']);
 
         $this->get('/carrier/update/'.$carrier->id)->assertOk()->assertSee('value="Orange"', false);
         $this->post('/carrier/save', ['id' => $carrier->id, 'name' => 'Orange España'])->assertRedirect('/carrier');
@@ -71,11 +70,11 @@ class CarrierControllerTest extends TestCase
     }
 
     #[Test]
-    public function the_name_is_required_and_unique_in_the_company(): void
+    public function the_name_is_required_and_unique_in_the_catalog(): void
     {
-        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar']);
-        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Yoigo'])->delete();
-        Carrier::factory()->create(['name' => 'Digi']);
+        Carrier::factory()->create(['name' => 'Movistar']);
+        Carrier::factory()->create(['name' => 'Yoigo'])->delete();
+        Carrier::factory()->create(['name' => 'Digi', 'country_id' => 'ar']);
 
         $this->post('/carrier/save', ['name' => ''])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'es'])->assertSessionHasErrors('name');
@@ -87,7 +86,7 @@ class CarrierControllerTest extends TestCase
     #[Test]
     public function the_same_name_is_allowed_in_another_country_but_not_twice_in_one(): void
     {
-        $spanish = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar', 'country_id' => 'es']);
+        $spanish = Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
 
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'ar'])->assertSessionHasNoErrors();
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'AR'])->assertSessionHasErrors('name');
@@ -96,26 +95,13 @@ class CarrierControllerTest extends TestCase
         $this->post('/carrier/save', ['id' => $spanish->id, 'name' => 'Movistar', 'country_id' => 'ar'])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['id' => $spanish->id, 'name' => 'Movistar', 'country_id' => 'es', 'phone' => '1004'])->assertSessionHasNoErrors();
 
-        $this->assertSame(3, Carrier::query()->ofCompany($this->user->company_id)->where('name', 'Movistar')->count());
-    }
-
-    #[Test]
-    public function a_carrier_of_another_company_is_not_found(): void
-    {
-        $other = Carrier::factory()->create(['name' => 'Ajena']);
-
-        $this->get('/carrier/update/'.$other->id)->assertNotFound();
-        $this->post('/carrier/save', ['id' => $other->id, 'name' => 'PWNED'])->assertNotFound();
-        $this->delete('/carrier/delete/'.$other->id)->assertNotFound();
-
-        $this->assertSame('Ajena', $other->fresh()->name);
-        $this->assertNull($other->fresh()->deleted_at);
+        $this->assertSame(3, Carrier::query()->where('name', 'Movistar')->count());
     }
 
     #[Test]
     public function deleting_a_carrier_is_soft(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Orange']);
+        $carrier = Carrier::factory()->create(['name' => 'Orange']);
 
         $this->delete('/carrier/delete/'.$carrier->id)->assertRedirect('/carrier');
 
@@ -124,11 +110,15 @@ class CarrierControllerTest extends TestCase
     }
 
     #[Test]
-    public function permissions_are_required(): void
+    public function only_super_admin_manages_the_catalog(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create();
+        $carrier = Carrier::factory()->create();
         $reader = User::factory()->create(['company_id' => $this->user->company_id]);
-        $reader->givePermissionTo(Permission::findOrCreate('read asset', 'web'));
+        $reader->givePermissionTo(
+            Permission::findOrCreate('read asset', 'web'),
+            Permission::findOrCreate('update asset', 'web'),
+            Permission::findOrCreate('delete asset', 'web'),
+        );
         $stranger = User::factory()->create(['company_id' => $this->user->company_id]);
 
         $this->actingAs($stranger)->get('/carrier')->assertForbidden();
@@ -138,6 +128,9 @@ class CarrierControllerTest extends TestCase
         $this->actingAs($reader)->get('/carrier/update/'.$carrier->id)->assertForbidden();
         $this->actingAs($reader)->post('/carrier/save', ['name' => 'Nuevo'])->assertForbidden();
         $this->actingAs($reader)->delete('/carrier/delete/'.$carrier->id)->assertForbidden();
+
+        $this->assertNotSame('Nuevo', $carrier->fresh()->name);
+        $this->assertNull($carrier->fresh()->deleted_at);
     }
 
     #[Test]
@@ -154,13 +147,13 @@ class CarrierControllerTest extends TestCase
     #[Test]
     public function an_edit_without_country_is_checked_and_saved_without_country(): void
     {
-        $orange = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Orange', 'country_id' => 'es']);
-        Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar', 'country_id' => 'es']);
+        $orange = Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es']);
+        Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
 
         $this->post('/carrier/save', ['id' => $orange->id, 'name' => 'Movistar'])->assertSessionHasNoErrors();
 
         $orange->refresh();
         $this->assertNull($orange->country_id);
-        $this->assertSame(1, Carrier::query()->ofCompany($this->user->company_id)->where('name', 'Movistar')->where('country_id', 'es')->count());
+        $this->assertSame(1, Carrier::query()->where('name', 'Movistar')->where('country_id', 'es')->count());
     }
 }

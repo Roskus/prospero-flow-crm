@@ -9,15 +9,19 @@
                 <select name="carrier_id" id="carrier_id" class="form-select @error('carrier_id') is-invalid @enderror">
                     <option value=""></option>
                     @php($selectedCarrier = (int) old('carrier_id', $device?->carrier_id))
-                    @foreach($carriers as $carrier)
-                        <option value="{{ $carrier->id }}" @selected($selectedCarrier === $carrier->id)>{{ $carrier->name }}</option>
+                    @foreach($carriers as $countryName => $countryCarriers)
+                        <optgroup label="{{ $countryName !== '' ? $countryName : __('Other') }}">
+                            @foreach($countryCarriers as $carrier)
+                                <option value="{{ $carrier->id }}" @selected($selectedCarrier === $carrier->id)>{{ $carrier->name }}@if($carrier->country) ({{ $carrier->country->name }})@endif</option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                     @if($device?->carrier?->trashed())
                         <option value="{{ $device->carrier_id }}" @selected($selectedCarrier === $device->carrier_id)>{{ $device->carrier->name }} ({{ __('deleted') }})</option>
                     @endif
                 </select>
                 @error('carrier_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                @can('update asset')
+                @can('manage global catalog')
                     <small class="form-text"><a href="{{ url('/carrier') }}" target="_blank">{{ __('Manage carriers') }}</a></small>
                 @endcan
             </div>

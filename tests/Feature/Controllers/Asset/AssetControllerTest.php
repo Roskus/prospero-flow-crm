@@ -159,7 +159,7 @@ class AssetControllerTest extends TestCase
     #[Test]
     public function a_mobile_stores_imei_carrier_and_number(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Movistar']);
+        $carrier = Carrier::factory()->create(['name' => 'Movistar']);
 
         $this->post('/inventory/save', $this->mobileData(['carrier_id' => $carrier->id, 'phone_number' => '+34 600 123 456']))
             ->assertSessionHasNoErrors();
@@ -192,20 +192,36 @@ class AssetControllerTest extends TestCase
     }
 
     #[Test]
-    public function the_carrier_must_be_a_non_deleted_carrier_of_the_company(): void
+    public function the_carrier_must_be_a_non_deleted_carrier_of_the_catalog(): void
     {
-        $foreign = Carrier::factory()->create();
-        $deleted = Carrier::factory()->forCompany($this->user->company_id)->create();
+        $deleted = Carrier::factory()->create();
         $deleted->delete();
 
-        $this->post('/inventory/save', $this->mobileData(['carrier_id' => $foreign->id]))->assertSessionHasErrors('carrier_id');
+        $this->post('/inventory/save', $this->mobileData(['carrier_id' => 999999]))->assertSessionHasErrors('carrier_id');
         $this->post('/inventory/save', $this->mobileData(['carrier_id' => $deleted->id]))->assertSessionHasErrors('carrier_id');
+    }
+
+    #[Test]
+    public function the_carrier_select_groups_by_country_and_shows_the_country_of_each_carrier(): void
+    {
+        Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
+        Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'mx']);
+        Carrier::factory()->create(['name' => 'Global SIM', 'country_id' => null]);
+        $mobile = Asset::factory()->forCompany($this->user->company_id)->device(AssetType::Mobile, ['imei' => '356938035643809'])->create();
+
+        $this->get('/inventory/update/'.$mobile->id)
+            ->assertOk()
+            ->assertSeeInOrder([
+                '<optgroup label="'.__('Other').'">', '>Global SIM</option>',
+                '<optgroup label="Mexico">', 'Movistar (Mexico)',
+                '<optgroup label="Spain">', 'Movistar (Spain)',
+            ], false);
     }
 
     #[Test]
     public function a_deleted_carrier_keeps_showing_on_its_devices_but_is_not_selectable(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Orange']);
+        $carrier = Carrier::factory()->create(['name' => 'Orange']);
         $mobile = Asset::factory()->forCompany($this->user->company_id)->device(AssetType::Mobile, ['imei' => '356938035643809', 'carrier_id' => $carrier->id])->create();
         $carrier->delete();
 
@@ -532,7 +548,7 @@ class AssetControllerTest extends TestCase
     #[Test]
     public function saving_a_mobile_keeps_its_deleted_carrier(): void
     {
-        $carrier = Carrier::factory()->forCompany($this->user->company_id)->create(['name' => 'Orange']);
+        $carrier = Carrier::factory()->create(['name' => 'Orange']);
         $asset = Asset::factory()->forCompany($this->user->company_id)->device(AssetType::Mobile, ['imei' => '356938035643809', 'carrier_id' => $carrier->id])->create();
         $carrier->delete();
 
@@ -542,7 +558,7 @@ class AssetControllerTest extends TestCase
 
         $this->assertSame($carrier->id, $asset->fresh()->device->carrier_id);
 
-        $other = Carrier::factory()->forCompany($this->user->company_id)->create();
+        $other = Carrier::factory()->create();
         $other->delete();
         $this->post('/inventory/save', $this->mobileData(['id' => $asset->id, 'code' => $asset->code, 'carrier_id' => $other->id]))->assertSessionHasErrors('carrier_id');
     }

@@ -14,7 +14,7 @@ class CarrierSaveRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Auth::user()?->can('update asset') ?? false;
+        return Auth::user()?->can('manage global catalog') ?? false;
     }
 
     protected function prepareForValidation(): void
@@ -37,7 +37,6 @@ class CarrierSaveRequest extends FormRequest
                 'string',
                 'max:100',
                 Rule::unique('carrier', 'name')
-                    ->where('company_id', Auth::user()->company_id)
                     ->where(fn (Builder $query) => $this->filled('country_id')
                         ? $query->where('country_id', $this->input('country_id'))
                         : $query->whereNull('country_id'))

@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Carrier;
 use App\Http\Controllers\MainController;
 use App\Models\Carrier;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Auth;
 
 class CarrierDeleteController extends MainController
 {
@@ -16,7 +15,7 @@ class CarrierDeleteController extends MainController
      */
     public function delete(int $id): RedirectResponse
     {
-        Carrier::query()->ofCompany((int) Auth::user()->company_id)->findOrFail($id)->delete();
+        Carrier::query()->findOrFail($id)->delete();
 
         return redirect('/carrier')->with(['status' => 'success', 'message' => __('Carrier deleted successfully')]);
     }

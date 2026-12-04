@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Carrier;
-use App\Models\Company;
-use App\Services\AssetService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Loads the mobile carriers of each company's country into its catalog.
- * Carriers the company already has in that country (or without country), or deleted, are left as they are.
+ * Loads the mobile carriers into the catalog shared by every company.
+ * Carriers already in the catalog for that country, even deleted, are left as they are.
  *
  * php artisan db:seed --class=CarrierSeeder
  */
@@ -78,39 +74,24 @@ class CarrierSeeder extends Seeder
 
     public function run(): void
     {
-        Company::query()
-            ->whereIn('country_id', array_keys(self::CARRIERS))
-            ->each(fn (Company $company) => $this->seedCompany($company));
-    }
-
-    /**
-     * Runs under the same company lock as the carrier form, so a deploy seeding while a user
-     * saves a carrier cannot create the same carrier twice.
-     */
-    public function seedCompany(Company $company): void
-    {
-        DB::transaction(function () use ($company): void {
-            app(AssetService::class)->lockCompany($company->id);
-            $this->seedLockedCompany($company);
-        });
-    }
-
-    private function seedLockedCompany(Company $company): void
-    {
-        $countryId = strtolower((string) $company->country_id);
         $existing = Carrier::withTrashed()
-            ->ofCompany($company->id)
-            ->where(fn (Builder $query) => $query->where('country_id', $countryId)->orWhereNull('country_id'))
-            ->pluck('name')
-            ->map(fn (string $name): string => mb_strtolower($name))
+            ->get(['name', 'country_id'])
+            ->map(fn (Carrier $carrier): string => $this->key($carrier->name, $carrier->country_id))
             ->all();
 
-        foreach (self::CARRIERS[$countryId] ?? [] as $carrier) {
-            if (in_array(mb_strtolower($carrier['name']), $existing, true)) {
-                continue;
-            }
+        foreach (self::CARRIERS as $countryId => $carriers) {
+            foreach ($carriers as $carrier) {
+                if (in_array($this->key($carrier['name'], $countryId), $existing, true)) {
+                    continue;
+                }
 
-            Carrier::create([...$carrier, 'company_id' => $company->id, 'country_id' => $countryId]);
+                Carrier::create([...$carrier, 'country_id' => $countryId]);
+            }
         }
+    }
+
+    private function key(string $name, ?string $countryId): string
+    {
+        return mb_strtolower($name).'|'.$countryId;
     }
 }
