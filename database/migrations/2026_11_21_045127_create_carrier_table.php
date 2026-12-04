@@ -13,13 +13,13 @@ return new class extends Migration
         Schema::create('carrier', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
-            $table->string('country_id', 2)->nullable(); // Squire\Models\Country->code_2 ISO 3166-1 alpha-2 country code
+            $table->string('country_id', 2); // Squire\Models\Country->code_2 ISO 3166-1 alpha-2 country code
             $table->string('phone', 30)->nullable();
             $table->string('website')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['country_id', 'name']);
+            $table->unique(['country_id', 'name']);
         });
     }
 

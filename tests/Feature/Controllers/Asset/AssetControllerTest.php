@@ -206,13 +206,11 @@ class AssetControllerTest extends TestCase
     {
         Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
         Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'mx']);
-        Carrier::factory()->create(['name' => 'Global SIM', 'country_id' => null]);
         $mobile = Asset::factory()->forCompany($this->user->company_id)->device(AssetType::Mobile, ['imei' => '356938035643809'])->create();
 
         $this->get('/inventory/update/'.$mobile->id)
             ->assertOk()
             ->assertSeeInOrder([
-                '<optgroup label="'.__('Other').'">', '>Global SIM</option>',
                 '<optgroup label="Mexico">', 'Movistar (Mexico)',
                 '<optgroup label="Spain">', 'Movistar (Spain)',
             ], false);

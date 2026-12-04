@@ -6,6 +6,7 @@ namespace Tests\Feature\Controllers\Carrier;
 
 use App\Models\Carrier;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -53,9 +54,10 @@ class CarrierControllerTest extends TestCase
         $html = $this->get('/carrier/create')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<option value="mx"\s+selected="selected"/', $html);
         $this->post('/carrier/save', ['name' => 'Telcel', 'country_id' => 'xx'])->assertSessionHasErrors('country_id');
-        $this->post('/carrier/save', ['name' => 'Telcel'])->assertSessionHasNoErrors();
+        $this->post('/carrier/save', ['name' => 'Telcel'])->assertSessionHasErrors('country_id');
+        $this->post('/carrier/save', ['name' => 'Telcel', 'country_id' => 'mx'])->assertSessionHasNoErrors();
 
-        $this->assertDatabaseHas('carrier', ['name' => 'Telcel', 'country_id' => null]);
+        $this->assertDatabaseHas('carrier', ['name' => 'Telcel', 'country_id' => 'mx']);
     }
 
     #[Test]
@@ -64,7 +66,7 @@ class CarrierControllerTest extends TestCase
         $carrier = Carrier::factory()->create(['name' => 'Orange']);
 
         $this->get('/carrier/update/'.$carrier->id)->assertOk()->assertSee('value="Orange"', false);
-        $this->post('/carrier/save', ['id' => $carrier->id, 'name' => 'Orange España'])->assertRedirect('/carrier');
+        $this->post('/carrier/save', ['id' => $carrier->id, 'name' => 'Orange España', 'country_id' => 'es'])->assertRedirect('/carrier');
 
         $this->assertSame('Orange España', $carrier->fresh()->name);
     }
@@ -79,8 +81,9 @@ class CarrierControllerTest extends TestCase
         $this->post('/carrier/save', ['name' => ''])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'es'])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['name' => 'Yoigo', 'country_id' => 'es'])->assertSessionHasNoErrors();
+        $this->assertSame(1, Carrier::withTrashed()->where('name', 'Yoigo')->count());
         $this->post('/carrier/save', ['name' => 'Digi', 'country_id' => 'es'])->assertSessionHasNoErrors();
-        $this->post('/carrier/save', ['name' => 'Bad', 'website' => 'not a url'])->assertSessionHasErrors('website');
+        $this->post('/carrier/save', ['name' => 'Bad', 'country_id' => 'es', 'website' => 'not a url'])->assertSessionHasErrors('website');
     }
 
     #[Test]
@@ -90,12 +93,10 @@ class CarrierControllerTest extends TestCase
 
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'ar'])->assertSessionHasNoErrors();
         $this->post('/carrier/save', ['name' => 'Movistar', 'country_id' => 'AR'])->assertSessionHasErrors('name');
-        $this->post('/carrier/save', ['name' => 'Movistar'])->assertSessionHasNoErrors();
-        $this->post('/carrier/save', ['name' => 'Movistar'])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['id' => $spanish->id, 'name' => 'Movistar', 'country_id' => 'ar'])->assertSessionHasErrors('name');
         $this->post('/carrier/save', ['id' => $spanish->id, 'name' => 'Movistar', 'country_id' => 'es', 'phone' => '1004'])->assertSessionHasNoErrors();
 
-        $this->assertSame(3, Carrier::query()->where('name', 'Movistar')->count());
+        $this->assertSame(2, Carrier::query()->where('name', 'Movistar')->count());
     }
 
     #[Test]
@@ -145,15 +146,37 @@ class CarrierControllerTest extends TestCase
     }
 
     #[Test]
-    public function an_edit_without_country_is_checked_and_saved_without_country(): void
+    public function creating_a_deleted_carrier_restores_it(): void
     {
-        $orange = Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es']);
-        Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
+        $carrier = Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es', 'phone' => '1470']);
+        $carrier->delete();
 
-        $this->post('/carrier/save', ['id' => $orange->id, 'name' => 'Movistar'])->assertSessionHasNoErrors();
+        $this->post('/carrier/save', ['name' => 'Orange', 'country_id' => 'es', 'phone' => '1471'])->assertSessionHasNoErrors();
 
-        $orange->refresh();
-        $this->assertNull($orange->country_id);
-        $this->assertSame(1, Carrier::query()->where('name', 'Movistar')->where('country_id', 'es')->count());
+        $carrier->refresh();
+        $this->assertFalse($carrier->trashed());
+        $this->assertSame('1471', $carrier->phone);
+        $this->assertSame(1, Carrier::withTrashed()->where('name', 'Orange')->count());
+    }
+
+    #[Test]
+    public function renaming_to_a_deleted_carrier_of_the_same_country_is_rejected(): void
+    {
+        Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es'])->delete();
+        $movistar = Carrier::factory()->create(['name' => 'Movistar', 'country_id' => 'es']);
+
+        $this->post('/carrier/save', ['id' => $movistar->id, 'name' => 'Orange', 'country_id' => 'es'])->assertSessionHasErrors('name');
+
+        $this->assertSame('Movistar', $movistar->fresh()->name);
+    }
+
+    #[Test]
+    public function the_database_rejects_a_duplicate_name_in_one_country(): void
+    {
+        Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es']);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        Carrier::factory()->create(['name' => 'Orange', 'country_id' => 'es']);
     }
 }

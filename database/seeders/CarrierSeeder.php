@@ -72,26 +72,19 @@ class CarrierSeeder extends Seeder
         ],
     ];
 
+    /**
+     * The unique name and country index makes each carrier load only once, even if a carrier
+     * is saved from the form while the seeder runs.
+     */
     public function run(): void
     {
-        $existing = Carrier::withTrashed()
-            ->get(['name', 'country_id'])
-            ->map(fn (Carrier $carrier): string => $this->key($carrier->name, $carrier->country_id))
-            ->all();
-
         foreach (self::CARRIERS as $countryId => $carriers) {
             foreach ($carriers as $carrier) {
-                if (in_array($this->key($carrier['name'], $countryId), $existing, true)) {
-                    continue;
-                }
-
-                Carrier::create([...$carrier, 'country_id' => $countryId]);
+                Carrier::withTrashed()->firstOrCreate(
+                    ['name' => $carrier['name'], 'country_id' => $countryId],
+                    ['website' => $carrier['website']],
+                );
             }
         }
-    }
-
-    private function key(string $name, ?string $countryId): string
-    {
-        return mb_strtolower($name).'|'.$countryId;
     }
 }

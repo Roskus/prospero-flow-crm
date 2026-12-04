@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -37,13 +36,11 @@ class CarrierSaveRequest extends FormRequest
                 'string',
                 'max:100',
                 Rule::unique('carrier', 'name')
-                    ->where(fn (Builder $query) => $this->filled('country_id')
-                        ? $query->where('country_id', $this->input('country_id'))
-                        : $query->whereNull('country_id'))
+                    ->where('country_id', $this->input('country_id'))
                     ->whereNull('deleted_at')
                     ->ignore($this->integer('id') ?: null),
             ],
-            'country_id' => ['nullable', 'string', 'max:2', new CountryRule('code_2')],
+            'country_id' => ['required', 'string', 'max:2', new CountryRule('code_2')],
             'phone' => ['nullable', 'string', 'max:30'],
             'website' => ['nullable', 'url', 'max:255'],
         ];
@@ -56,6 +53,7 @@ class CarrierSaveRequest extends FormRequest
     {
         return [
             'name.required' => __('The name is required.'),
+            'country_id.required' => __('The country is required.'),
             'name.unique' => __('A carrier with this name already exists in this country.'),
             'website.url' => __('The website must be a valid URL.'),
         ];

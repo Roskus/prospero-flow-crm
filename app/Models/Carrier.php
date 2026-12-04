@@ -15,13 +15,13 @@ use Squire\Models\Country;
 /**
  * @property int $id
  * @property string $name
- * @property ?string $country_id
+ * @property string $country_id
  * @property ?string $phone
  * @property ?string $website
  */
 #[OAT\Schema(
     schema: 'Carrier',
-    required: ['name'],
+    required: ['name', 'country_id'],
     properties: [
         new OAT\Property(property: 'id', description: 'Carrier ID', type: 'integer', example: 1),
         new OAT\Property(property: 'name', description: 'Mobile carrier name, unique in its country', type: 'string', example: 'Movistar'),

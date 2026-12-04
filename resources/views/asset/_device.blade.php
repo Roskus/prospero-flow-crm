@@ -10,7 +10,7 @@
                     <option value=""></option>
                     @php($selectedCarrier = (int) old('carrier_id', $device?->carrier_id))
                     @foreach($carriers as $countryName => $countryCarriers)
-                        <optgroup label="{{ $countryName !== '' ? $countryName : __('Other') }}">
+                        <optgroup label="{{ $countryName }}">
                             @foreach($countryCarriers as $carrier)
                                 <option value="{{ $carrier->id }}" @selected($selectedCarrier === $carrier->id)>{{ $carrier->name }}@if($carrier->country) ({{ $carrier->country->name }})@endif</option>
                             @endforeach
