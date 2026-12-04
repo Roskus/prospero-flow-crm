@@ -84,6 +84,28 @@ class PhoneValidatorCommandTest extends TestCase
     }
 
     #[Test]
+    public function a_record_with_an_unknown_country_code_is_read_with_the_country_of_its_company(): void
+    {
+        $company = Company::factory()->create(['country_id' => 'gb']);
+        $contact = Contact::factory()->create(['company_id' => $company->id, 'country_id' => 'zz', 'phone' => '07847430288', 'mobile' => null]);
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $this->assertTrue((bool) $contact->fresh()->phone_verified);
+    }
+
+    #[Test]
+    public function the_country_of_the_record_comes_before_the_country_of_its_company(): void
+    {
+        $company = Company::factory()->create(['country_id' => 'es']);
+        $contact = Contact::factory()->create(['company_id' => $company->id, 'country_id' => 'gb', 'phone' => '07847430288', 'mobile' => null]);
+
+        $this->artisan('crm:phone:validate')->assertSuccessful();
+
+        $this->assertTrue((bool) $contact->fresh()->phone_verified);
+    }
+
+    #[Test]
     public function a_phone_changed_while_the_command_runs_is_not_marked_as_verified(): void
     {
         $contact = Contact::factory()->create(['country_id' => 'gb', 'phone' => '447847430288', 'mobile' => null]);

@@ -76,7 +76,7 @@ class PhoneValidatorCommand extends Command
             $phone = (string) $record->getAttribute($field);
 
             try {
-                if ($phoneUtil->isValidNumber($phoneUtil->parse($phone, $this->region($record)))) {
+                if ($phoneUtil->isValidNumber($phoneUtil->parse($phone, $this->region($record, $phoneUtil)))) {
                     $validated += $this->markVerified($model, $record->getKey(), $field, $phone, $verificationField);
                 }
             } catch (NumberParseException) {
@@ -99,16 +99,17 @@ class PhoneValidatorCommand extends Command
     }
 
     /**
-     * Country used to read numbers without an international prefix: the record's own, or else its company's.
+     * Country used to read numbers without an international prefix: the record's own, or else its company's
+     * when the record has none or one the phone library does not know, such as a mistyped import.
      */
-    private function region(Model $record): string
+    private function region(Model $record, PhoneNumberUtil $phoneUtil): string
     {
-        $countryId = (string) $record->getAttribute('country_id');
+        $region = strtoupper((string) $record->getAttribute('country_id'));
 
-        if (strlen($countryId) !== 2) {
-            $countryId = (string) $record->getRelationValue('company')?->getAttribute('country_id');
+        if (! in_array($region, $phoneUtil->getSupportedRegions(), true)) {
+            $region = strtoupper((string) $record->getRelationValue('company')?->getAttribute('country_id'));
         }
 
-        return strtoupper($countryId);
+        return $region;
     }
 }

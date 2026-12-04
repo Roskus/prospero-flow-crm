@@ -103,9 +103,7 @@ class CustomerImportSaveControllerTest extends TestCase
 
         $response->assertRedirect('/customer');
         $response->assertSessionHas('count', 2);
-        $issues = session('import_issues');
-        $this->assertCount(1, $issues);
-        $this->assertStringStartsWith(__('Row :row was not imported: :message', ['row' => 3, 'message' => '']), $issues[0]);
+        $response->assertSessionHas('import_issues', [__('Row :row was not imported: the value of the :column column is not valid.', ['row' => 3, 'column' => 'vat'])]);
         $this->assertFalse(Customer::where('name', 'Too Long Corp')->exists());
         $this->assertTrue(Customer::where('name', 'Last Corp')->exists());
     }

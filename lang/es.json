@@ -846,6 +846,7 @@
     "Port": "Puerto",
     "Username": "Nombre de usuario",
     "Rows with problems": "Filas con problemas",
-    "Row :row was not imported: :message": "La fila :row no se importó: :message",
+    "Row :row was not imported: the value of the :column column is not valid.": "La fila :row no se importó: el valor de la columna :column no es válido.",
+    "Row :row was not imported. Check its values.": "La fila :row no se importó. Revisa sus valores.",
     "Row :row: the value of the :column column is not valid and was discarded.": "Fila :row: el valor de la columna :column no es válido y se descartó."
 }

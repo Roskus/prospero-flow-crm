@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
+use Illuminate\Database\QueryException;
 
 trait HasImportColumns
 {
@@ -18,9 +18,9 @@ trait HasImportColumns
     ];
 
     /**
-     * Longest error text shown to the user for a row that could not be imported.
+     * Column named by a database error such as "Data too long for column 'vat'".
      */
-    private const int MAX_ERROR_LENGTH = 200;
+    private const string ERROR_COLUMN_PATTERN = "/\\bcolumn '([^']+)'/i";
 
     /**
      * Column name of each position of the header, without surrounding spaces.
@@ -68,14 +68,18 @@ trait HasImportColumns
 
     /**
      * Problem of a row for the summary shown after the import. Rows are numbered as in a spreadsheet,
-     * so the header is row 1.
+     * so the header is row 1. The error itself stays in the log: at most the column it names is shown.
      */
     private function rowIssue(int $row, ?string $column = null, ?\Throwable $error = null): string
     {
-        if ($error !== null) {
-            return __('Row :row was not imported: :message', ['row' => $row, 'message' => Str::limit($error->getMessage(), self::MAX_ERROR_LENGTH)]);
+        if ($error === null) {
+            return __('Row :row: the value of the :column column is not valid and was discarded.', ['row' => $row, 'column' => $column]);
         }
 
-        return __('Row :row: the value of the :column column is not valid and was discarded.', ['row' => $row, 'column' => $column]);
+        if ($error instanceof QueryException && preg_match(self::ERROR_COLUMN_PATTERN, $error->getMessage(), $match) === 1) {
+            return __('Row :row was not imported: the value of the :column column is not valid.', ['row' => $row, 'column' => $match[1]]);
+        }
+
+        return __('Row :row was not imported. Check its values.', ['row' => $row]);
     }
 }
