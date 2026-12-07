@@ -14,6 +14,11 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends libwebp-dev 
     libpng-dev libxpm-dev libfreetype6-dev zlib1g-dev libzip-dev libicu-dev \
     && apt-get clean
 
+# Supplier invoice reading (crm:supplier-invoice:process): PDF text, OCR and Verifactu/TicketBAI QR
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    poppler-utils tesseract-ocr tesseract-ocr-spa zbar-tools \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
 # Install php extensions
 RUN docker-php-ext-install bcmath
 RUN docker-php-ext-install intl

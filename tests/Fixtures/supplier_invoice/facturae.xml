@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fe:Facturae xmlns:fe="http://www.facturae.gob.es/formato/Versiones/Facturaev3_2_2.xml" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<FileHeader><SchemaVersion>3.2.2</SchemaVersion></FileHeader>
+<Parties>
+ <SellerParty><TaxIdentification><PersonTypeCode>J</PersonTypeCode><TaxIdentificationNumber>ESB12345674</TaxIdentificationNumber></TaxIdentification>
+  <LegalEntity><CorporateName>Suministros Garraf S.L.</CorporateName></LegalEntity></SellerParty>
+ <BuyerParty><TaxIdentification><TaxIdentificationNumber>B87654325</TaxIdentificationNumber></TaxIdentification></BuyerParty>
+</Parties>
+<Invoices><Invoice>
+ <InvoiceHeader><InvoiceNumber>0815</InvoiceNumber><InvoiceSeriesCode>F2026-</InvoiceSeriesCode></InvoiceHeader>
+ <InvoiceIssueData><IssueDate>2026-12-03</IssueDate><InvoiceCurrencyCode>EUR</InvoiceCurrencyCode></InvoiceIssueData>
+ <InvoiceTotals><TotalGrossAmountBeforeTaxes>600.00</TotalGrossAmountBeforeTaxes><TotalTaxOutputs>126.00</TotalTaxOutputs><InvoiceTotal>726.00</InvoiceTotal></InvoiceTotals>
+ <Items><InvoiceLine><ItemDescription>Papel A4</ItemDescription><Quantity>10</Quantity><UnitPriceWithoutTax>25.00</UnitPriceWithoutTax><GrossAmount>250.00</GrossAmount><TaxesOutputs><Tax><TaxRate>21.00</TaxRate></Tax></TaxesOutputs></InvoiceLine>
+ <InvoiceLine><ItemDescription>Toner</ItemDescription><Quantity>2</Quantity><UnitPriceWithoutTax>175.00</UnitPriceWithoutTax><GrossAmount>350.00</GrossAmount><TaxesOutputs><Tax><TaxRate>21.00</TaxRate></Tax></TaxesOutputs></InvoiceLine></Items>
+ <PaymentDetails><Installment><InstallmentDueDate>2027-01-02</InstallmentDueDate></Installment></PaymentDetails>
+</Invoice></Invoices></fe:Facturae>
