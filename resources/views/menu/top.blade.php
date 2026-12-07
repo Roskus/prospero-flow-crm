@@ -91,6 +91,13 @@
                 </a>
             </li>
             @endcan
+            @can('read transaction')
+            <li>
+                <a href="{{ url('/supplier/purchase') }}" class="dropdown-item fs-6 @if(Request::is('supplier/purchase*')) active @endif">
+                    <i class="las la-file-import"></i> {{ __('Supplier invoices') }}
+                </a>
+            </li>
+            @endcan
             @can('read ticket')
             <li>
                 <a href="{{ url('/ticket') }}" class="dropdown-item fs-6 @if(Request::path() == 'ticket') active @endif" title="{{ __('Tickets') }}">

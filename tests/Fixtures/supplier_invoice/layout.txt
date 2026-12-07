@@ -1,0 +1,34 @@
+SUMINISTROS GARRAF S.L.
+C/ Mayor 12, 08880 Cubelles (Barcelona)
+CIF: B-12345674 Tel: 938 000 000
+
+
+
+
+                                                                           Cliente: ROSKUS SOLUTIONS S.L.
+                                                                           NIF: B87654325
+
+
+FACTURA
+
+Nº Factura                    Fecha                          Vencimiento
+F2026-0815                    03/12/2026                     02/01/2027
+
+
+
+Descripción                                                      Cantidad          Precio       IVA         Importe
+Papel A4 80g caja 5 paquetes                                     10                25,00        21%         250,00
+Tóner HP 305A negro                                              2                 120,00       21%         240,00
+Servicio de mantenimiento impresora                              1                 110,00       21%         110,00
+
+
+
+                                                                                   Base imponible            600,00 €
+                                                                                   IVA 21%                   126,00 €
+                                                                                   TOTAL FACTURA            726,00 €
+
+
+
+
+Forma de pago: transferencia ES91 2100 0418 4502 0005 1332
+
