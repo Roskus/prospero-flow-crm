@@ -231,6 +231,7 @@ return [
         'it' => 'Italian',
         'pt' => 'Portuguese',
         'de' => 'German',
+        'ja' => 'Japanese',
     ],
 
 ];
