@@ -72,6 +72,12 @@ return [
         'permissions' => ['read accounting'],
     ],
     [
+        'url' => url('/supplier/purchase'),
+        'title' => __('Supplier invoices'),
+        'icon_class' => 'las la-file-import',
+        'permissions' => ['read transaction'],
+    ],
+    [
         'url' => url('/supplier'),
         'title' => __('Suppliers'),
         'icon_class' => 'las la-dolly',

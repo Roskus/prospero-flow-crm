@@ -1,0 +1,19 @@
+Endesa Energía, S.A.U.
+NIF ESA81948077
+Ribera del Loira 60, Madrid
+
+Datos del cliente: Roskus Solutions SL - B87654325
+
+Factura nº: PI26123456789     Fecha de emisión: 15 de noviembre de 2026
+Periodo de facturación: 01/10/2026 - 31/10/2026
+Fecha de cargo: 25/11/2026
+
+Concepto                                   Importe
+Potencia contratada                         18,40 €
+Energía consumida                          96,22 €
+Impuesto electricidad                        5,85 €
+Alquiler de equipos                          0,81 €
+
+Subtotal                                   121,28 €
+IVA (21%)                                   25,47 €
+Total importe factura                     146,75 €

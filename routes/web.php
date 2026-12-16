@@ -112,6 +112,9 @@ Route::post('/transaction/save', [TransactionSaveController::class, 'save'])->ca
 Route::delete('/transaction/delete/{id}', [TransactionDeleteController::class, 'delete'])->can('delete transaction');
 Route::delete('/transaction/attachment/{id}', [TransactionAttachmentDeleteController::class, 'delete'])->can('update transaction');
 
+// Supplier invoices (read by the crm:supplier-invoice:process cron, validated into expenses)
+require __DIR__.'/module/supplier_invoice.php';
+
 // User
 require __DIR__.'/module/user.php';
 

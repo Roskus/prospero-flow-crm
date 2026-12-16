@@ -24,3 +24,7 @@ Artisan::command('inspire', function () {
 Schedule::command('queue:work --stop-when-empty --max-time=50')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('crm:supplier-invoice:process')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
