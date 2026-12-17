@@ -30,9 +30,7 @@
                        class="form-control form-control-lg">
             </div>
             <div class="col">
-                <label for="phone" class="col-md-4 control-label">{{ __('Phone') }}</label>
-                <input type="tel" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" maxlength="15"
-                       class="form-control form-control-lg">
+                <x-phone name="phone" :label="__('Phone')" :value="$user->phone" maxlength="15" class="form-control-lg" />
             </div>
         </div>
 

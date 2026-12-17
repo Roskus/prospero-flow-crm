@@ -25,12 +25,7 @@
                         @enderror
                     </div>
                     <div class="col-md-2 form-group">
-                        <label for="phone" class="label-control">{{ __('Phone') }}</label>
-                        <input type="tel" name="phone" id="phone" value="{{ old('phone', $carrier->phone) }}" maxlength="30"
-                               class="form-control form-control-lg @error('phone') is-invalid @enderror">
-                        @error('phone')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <x-phone name="phone" :label="__('Phone')" :value="$carrier->phone" maxlength="30" class="form-control-lg" />
                     </div>
                     <div class="col form-group">
                         <label for="website" class="label-control">{{ __('Website') }}</label>

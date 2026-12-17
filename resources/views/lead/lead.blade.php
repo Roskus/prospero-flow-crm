@@ -43,12 +43,7 @@
                 </div>
                 <div class="row">
                     <div class="col-10 col-md-4">
-                        <label for="phone">{{ __('Phone') }}</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="las la-phone"></i></span>
-                            <input type="tel" name="phone" id="phone" value="{{ old('phone', $lead->phone) }}"
-                                   class="form-control form-control-lg">
-                        </div>
+                        <x-phone name="phone" :label="__('Phone')" :value="$lead->phone" icon="las la-phone" class="form-control-lg" />
                     </div>
                     <div class="col-2">
                         <label for="extension">{{ __('Extension') }}</label>
@@ -60,12 +55,7 @@
                         </div>
                     </div>
                     <div class="col-12 col-md-6">
-                        <label for="phone2">{{ __('Phone') }} 2</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="las la-phone"></i></span>
-                            <input type="tel" name="phone2" id="phone2" value="{{ old('phone2', $lead->phone2) }}"
-                                   class="form-control form-control-lg">
-                        </div>
+                        <x-phone name="phone2" :label="__('Phone').' 2'" :value="$lead->phone2" icon="las la-phone" class="form-control-lg" />
                     </div>
                 </div><!--./row-->
                 <div class="row">
@@ -97,12 +87,7 @@
                 </div><!--./row-->
                 <div class="row">
                     <div class="col-12 col-md-6">
-                        <label for="mobile" class="">{{ __('Mobile') }}</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="lab la-whatsapp"></i></span>
-                            <input type="tel" name="mobile" id="mobile" value="{{ old('mobile', $lead->mobile) }}"
-                                   class="form-control form-control-lg">
-                        </div>
+                        <x-phone name="mobile" :label="__('Mobile')" :value="$lead->mobile" icon="lab la-whatsapp" class="form-control-lg" />
                     </div>
                     <div class="col-12 col-md-6">
                         <label for="website" class="">{{ __('Website') }}</label>

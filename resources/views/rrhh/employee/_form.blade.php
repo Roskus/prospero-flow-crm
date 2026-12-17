@@ -33,8 +33,7 @@
         <input type="email" name="email" id="email" value="{{ old('email', $employee->email ?? '') }}" required class="form-control">
     </div>
     <div class="col-md-4">
-        <label for="phone">{{ __('Phone') }}</label>
-        <input type="text" name="phone" id="phone" value="{{ old('phone', $employee->phone ?? '') }}" class="form-control">
+        <x-phone name="phone" :label="__('Phone')" :value="$employee->phone ?? ''" />
     </div>
     <div class="col-md-4">
         <label for="manager_id">{{ __('Manager') }}</label>

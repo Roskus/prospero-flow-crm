@@ -25,7 +25,9 @@
                     <small class="form-text"><a href="{{ url('/carrier') }}" target="_blank">{{ __('Manage carriers') }}</a></small>
                 @endcan
             </div>
-            @include('asset._field', ['name' => 'phone_number', 'label' => __('Mobile number'), 'type' => 'tel', 'value' => $device?->phone_number, 'col' => 'col-md-6', 'attributes' => 'maxlength="30"'])
+            <div class="col-md-6 form-group mb-2">
+                <x-phone name="phone_number" :label="__('Mobile number')" :value="$device?->phone_number" maxlength="30" />
+            </div>
         </div>
         <div class="row">
             @include('asset._field', ['name' => 'sim_pin', 'label' => __('SIM PIN'), 'value' => $device?->sim_pin, 'col' => 'col-md-3', 'attributes' => 'maxlength="8" inputmode="numeric" autocomplete="off"'])

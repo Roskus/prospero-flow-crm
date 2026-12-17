@@ -37,9 +37,7 @@
                 </div>
                 <div class="row mt-2">
                     <div class="col form-group">
-                        <label for="phone" class="label-control">{{ __('Phone') }}</label>
-                        <input type="tel" name="phone" id="phone" value="{{ old('phone', $branch->phone) }}" maxlength="30"
-                               class="form-control form-control-lg @error('phone') is-invalid @enderror">
+                        <x-phone name="phone" :label="__('Phone')" :value="$branch->phone" maxlength="30" class="form-control-lg" />
                     </div>
                     <div class="col form-group">
                         <label for="email" class="label-control">E-mail</label>

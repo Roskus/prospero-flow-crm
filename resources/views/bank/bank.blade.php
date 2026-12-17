@@ -17,8 +17,7 @@
                     <input type="text" name="name" id="name" value="{{ $bank->name }}" required="required" class="form-control">
                 </div>
                 <div class="col">
-                    <label for="phone">{{ __('Phone') }}</label>
-                    <input type="text" name="phone" id="phone" value="{{ $bank->phone }}" maxlength="15" class="form-control">
+                    <x-phone name="phone" :label="__('Phone')" :value="$bank->phone" maxlength="15" />
                 </div>
                 <div class="col">
                     <label for="bic">

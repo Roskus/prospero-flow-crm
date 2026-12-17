@@ -17,20 +17,10 @@
             </div>
             <div class="row">
                 <div class="col">
-                    <label for="contact_mobile">{{ __('Mobile') }}</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="las la-mobile"></i></span>
-                        <input type="tel" name="contact_mobile" id="contact_mobile"
-                               value="{{ !empty($contact) ? $contact->mobile : '' }}" maxlength="15"
-                               class="form-control form-control-lg">
-                    </div>
+                    <x-phone name="contact_mobile" :label="__('Mobile')" :value="$contact->mobile ?? ''" icon="las la-mobile" maxlength="15" class="form-control-lg" />
                 </div>
                 <div class="col-10 col-md-4">
-                    <label for="contact_phone">{{ __('Phone') }}</label>
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="las la-phone"></i></span>
-                        <input type="tel" name="contact_phone" id="contact_phone" value="{{ !empty($contact) ? $contact->phone : '' }}" maxlength="15" class="form-control form-control-lg">
-                    </div>
+                    <x-phone name="contact_phone" :label="__('Phone')" :value="$contact->phone ?? ''" icon="las la-phone" maxlength="15" class="form-control-lg" />
                 </div>
                 <div class="col-2">
                     <label for="contact_extension">{{ __('Extension') }}</label>
