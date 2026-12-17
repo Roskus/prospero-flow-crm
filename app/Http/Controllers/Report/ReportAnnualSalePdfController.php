@@ -6,21 +6,18 @@ namespace App\Http\Controllers\Report;
 
 use App\Http\Controllers\MainController;
 use App\Http\Requests\ReportAnnualSaleRequest;
-use Dompdf\Dompdf;
+use App\Services\PdfRenderService;
 use Illuminate\Http\Response;
 
 class ReportAnnualSalePdfController extends MainController
 {
-    public function download(ReportAnnualSaleRequest $request): Response
+    public function download(ReportAnnualSaleRequest $request, PdfRenderService $pdfRenderService): Response
     {
         $data = $request->annualReportData();
 
-        $dompdf = new Dompdf;
-        $dompdf->loadHtml(view('report.annual_sale_pdf', $data)->render());
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->render();
+        $pdf = $pdfRenderService->render(view('report.annual_sale_pdf', $data)->render());
 
-        return response($dompdf->output(), 200)
+        return response($pdf, 200)
             ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', 'attachment; filename="annual_sales_report_'.$data['year'].'.pdf"');
     }
