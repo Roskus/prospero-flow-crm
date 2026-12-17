@@ -7,6 +7,7 @@
         @page { margin: 0; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #333; margin: 10mm; }
+        @include('pdf.fonts')
         table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         td, th { padding: 4px 6px; }
         .table-bordered th, .table-bordered td { border: 1px solid #ccc; }

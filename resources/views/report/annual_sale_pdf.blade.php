@@ -6,6 +6,7 @@
         @page { margin: 0; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #333; margin: 12mm; }
+        @include('pdf.fonts')
         table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
         .layout-table td { vertical-align: top; padding: 4px 0; }
         .company-name { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
