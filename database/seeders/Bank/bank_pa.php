@@ -14,5 +14,5 @@ return [
     ['country_id' => 'pa', 'name' => 'BANCO GENERAL S A', 'phone' => '', 'email' => '', 'website' => 'https://www.bgeneral.com/', 'bic' => 'BAGEPAPAXXX', 'created_at' => now()],
     ['country_id' => 'pa', 'name' => 'GLOBAL BANK CORPORATION', 'phone' => '5072062000', 'email' => '', 'website' => 'https://www.globalbank.com.pa/', 'bic' => 'GLBLPAPAXXX', 'created_at' => now()],
 
-    //['country_id' => 'pa', 'name' => '', 'phone' => '', 'email' => '', 'website' => '', 'bic' => '', 'created_at' => now()],
+    // ['country_id' => 'pa', 'name' => '', 'phone' => '', 'email' => '', 'website' => '', 'bic' => '', 'created_at' => now()],
 ];
