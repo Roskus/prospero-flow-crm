@@ -22,11 +22,11 @@
             <input type="month" name="month" id="month" value="{{ $month }}" class="form-control">
         </div>
         <div class="col-6 col-md-2">
-            <label for="from" class="form-label">{{ __('From') }}</label>
+            <label for="from" class="form-label">{{ __('Start date') }}</label>
             <input type="date" name="from" id="from" value="{{ $month ? '' : $from->toDateString() }}" class="form-control">
         </div>
         <div class="col-6 col-md-2">
-            <label for="to" class="form-label">{{ __('To') }}</label>
+            <label for="to" class="form-label">{{ __('End date') }}</label>
             <input type="date" name="to" id="to" value="{{ $month ? '' : $to->toDateString() }}" class="form-control">
         </div>
         @if($can_see_every_employee)

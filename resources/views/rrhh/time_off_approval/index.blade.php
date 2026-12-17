@@ -11,8 +11,8 @@
             <tr>
                 <th scope="col">{{ __('Employee') }}</th>
                 <th scope="col">{{ __('Type') }}</th>
-                <th scope="col">{{ __('From') }}</th>
-                <th scope="col">{{ __('To') }}</th>
+                <th scope="col">{{ __('Start date') }}</th>
+                <th scope="col">{{ __('End date') }}</th>
                 <th scope="col">{{ __('Days') }}</th>
                 <th scope="col">{{ __('Reason') }}</th>
                 <th scope="col">{{ __('Attachment') }}</th>

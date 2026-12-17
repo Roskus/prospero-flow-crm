@@ -47,8 +47,8 @@
             <div class="report-title">{{ __('Sales report') }}</div>
         </td>
         <td width="40%" class="text-right">
-            <div><span class="info-label">{{ __('From') }}:</span> {{ $from->format('d/m/Y') }}</div>
-            <div><span class="info-label">{{ __('To') }}:</span> {{ $to->format('d/m/Y') }}</div>
+            <div><span class="info-label">{{ __('Start date') }}:</span> {{ $from->format('d/m/Y') }}</div>
+            <div><span class="info-label">{{ __('End date') }}:</span> {{ $to->format('d/m/Y') }}</div>
             <div>
                 <span class="info-label">{{ __('Seller') }}:</span>
                 {{ $seller ? trim($seller->first_name.' '.$seller->last_name) : __('All') }}
