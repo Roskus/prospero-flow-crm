@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class BankCardUpdateRequest extends FormRequest
 {
@@ -17,7 +18,7 @@ class BankCardUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_account_id' => ['sometimes', 'integer', 'exists:bank_account,id'],
+            'bank_account_id' => ['sometimes', 'integer', Rule::exists('bank_account', 'id')->where('company_id', Auth::user()->company_id)->whereNull('deleted_at')],
             'type' => ['sometimes', 'string', 'in:debit,credit'],
             'network' => ['sometimes', 'string', 'in:visa,mastercard,amex,other'],
             'cardholder_name' => ['sometimes', 'string', 'max:80'],

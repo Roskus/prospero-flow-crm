@@ -7,13 +7,14 @@ namespace App\Http\Controllers\BankCard;
 use App\Models\BankCard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class BankCardSaveController
 {
     public function save(Request $request)
     {
         $request->validate([
-            'bank_account_id' => ['required', 'integer'],
+            'bank_account_id' => ['required', 'integer', Rule::exists('bank_account', 'id')->where('company_id', Auth::user()->company_id)->whereNull('deleted_at')],
             'type' => ['required', 'in:debit,credit'],
             'network' => ['required', 'in:visa,mastercard,amex,other'],
             'cardholder_name' => ['required', 'string', 'max:80'],
