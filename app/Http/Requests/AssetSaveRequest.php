@@ -31,6 +31,12 @@ class AssetSaveRequest extends FormRequest
 
     const string MAC_ADDRESS_PATTERN = '/^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$/';
 
+    /**
+     * What a copied IMEI may carry around or between its digits: any kind of space or dash,
+     * invisible characters, tabs, line breaks, dots and slashes.
+     */
+    const string IMEI_SEPARATORS = '/[\s\p{Z}\p{Cf}\p{Pd}\x{2212}.\/]+/u';
+
     private ?Asset $editedAsset = null;
 
     public function authorize(): bool
@@ -54,10 +60,18 @@ class AssetSaveRequest extends FormRequest
             'code' => is_string($this->input('code')) ? strtoupper(trim($this->input('code'))) : null,
             'license_plate' => is_string($this->input('license_plate')) ? strtoupper(str_replace([' ', '-'], '', $this->input('license_plate'))) : null,
             'phone_number' => is_string($this->input('phone_number')) ? str_replace([' ', '-', '.', '(', ')'], '', $this->input('phone_number')) : null,
-            'imei' => is_string($this->input('imei')) ? str_replace([' ', '-'], '', $this->input('imei')) : null,
+            'imei' => is_string($this->input('imei')) ? $this->cleanImei($this->input('imei')) : null,
             'sim_pin' => is_string($this->input('sim_pin')) ? str_replace(' ', '', $this->input('sim_pin')) : null,
             'sim_puk' => is_string($this->input('sim_puk')) ? str_replace(' ', '', $this->input('sim_puk')) : null,
         ], fn (?string $value): bool => $value !== null));
+    }
+
+    /**
+     * Text with an invalid encoding is returned as it came, so the validation rejects it.
+     */
+    private function cleanImei(string $imei): string
+    {
+        return preg_replace(self::IMEI_SEPARATORS, '', $imei) ?? $imei;
     }
 
     public function editedAsset(): ?Asset

@@ -74,6 +74,13 @@
             imei.required = typeSelect.value === 'mobile';
         }
 
+        imei.addEventListener('input', () => {
+            const cleaned = imei.value.replace(/[\s\p{Z}\p{Cf}\p{Pd}\u2212.\/]+/gu, '');
+            if (cleaned !== imei.value) {
+                imei.value = cleaned;
+            }
+        });
+
         typeSelect.addEventListener('change', togglePhoneLine);
         togglePhoneLine();
     })();

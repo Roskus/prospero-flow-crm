@@ -182,6 +182,31 @@ class AssetControllerTest extends TestCase
     }
 
     #[Test]
+    public function a_pasted_imei_is_saved_without_its_spaces_and_separators(): void
+    {
+        $this->post('/inventory/save', $this->mobileData(['imei' => " 35 693803\u{00A0}564\u{2013}380-9\u{200B}\t"]))->assertSessionHasNoErrors();
+
+        $this->assertSame('356938035643809', Asset::firstOrFail()->device->imei);
+    }
+
+    #[Test]
+    public function an_imei_with_an_invalid_encoding_is_rejected_even_when_it_is_optional(): void
+    {
+        $this->post('/inventory/save', $this->mobileData(['type' => 'tablet', 'imei' => "356938035643809\xff"]))->assertSessionHasErrors('imei');
+
+        $this->assertSame(0, Asset::query()->count());
+    }
+
+    #[Test]
+    public function the_imei_field_does_not_cut_a_pasted_imei_with_spaces(): void
+    {
+        $html = $this->get('/inventory/device/create')->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match('/<input[^>]*\bname="imei"[^>]*>/', $html, $input));
+        $this->assertStringContainsString('maxlength="40"', $input[0]);
+    }
+
+    #[Test]
     public function the_same_imei_can_exist_in_another_company_and_editing_keeps_it(): void
     {
         Asset::factory()->device(AssetType::Mobile, ['imei' => '356938035643809'])->create();
