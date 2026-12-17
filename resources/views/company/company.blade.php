@@ -28,9 +28,7 @@
             </div>
             <div class="row">
                 <div class="col form-group">
-                    <label for="phone" class="label-control">{{ __('Phone') }}</label>
-                    <input type="tel" name="phone" id="phone" value="{{ old('phone', $company->phone) }}" maxlength="15"
-                           class="form-control">
+                    <x-phone name="phone" :label="__('Phone')" :value="$company->phone" maxlength="15" />
                 </div>
 
                 <div class="col form-group">

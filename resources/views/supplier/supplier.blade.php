@@ -20,8 +20,7 @@
             </div>
             <div class="row">
                 <div class="col">
-                    <label for="phone">{{ __('Phone') }}</label>
-                    <input type="tel" name="phone" id="phone" value="{{ $supplier->phone }}" maxlength="15" class="form-control">
+                    <x-phone name="phone" :label="__('Phone')" :value="$supplier->phone" maxlength="15" />
                 </div>
                 <div class="col">
                     <label for="vat" class="">{{ __('Identity number') }}</label>

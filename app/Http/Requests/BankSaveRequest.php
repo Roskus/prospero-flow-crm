@@ -24,7 +24,7 @@ class BankSaveRequest extends FormRequest
                 : 'required|bic|unique:bank,bic',
             'email' => 'nullable|email',
             'website' => 'nullable|url',
-            'phone' => 'nullable|string',
+            'phone' => 'nullable|string|max:15',
         ];
     }
 }

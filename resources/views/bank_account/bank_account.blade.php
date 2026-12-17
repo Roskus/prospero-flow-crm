@@ -95,12 +95,7 @@
                     {{-- Bizum (Spain) --}}
                     <div class="row mt-3" id="row-bizum">
                         <div class="col-12 col-md-4">
-                            <label for="bizum">Bizum <span class="text-muted small">({{ __('mobile') }})</span></label>
-                            <input type="tel" name="bizum" id="bizum" maxlength="15"
-                                   value="{{ old('bizum', $bank_account->bizum) }}"
-                                   placeholder="+34 600 000 000"
-                                   class="form-control form-control-lg @error('bizum') is-invalid @enderror">
-                            @error('bizum') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            <x-phone name="bizum" :label="'Bizum ('.__('mobile').')'" :value="$bank_account->bizum" maxlength="15" placeholder="+34 600 000 000" class="form-control-lg" />
                         </div>
                     </div>
 
