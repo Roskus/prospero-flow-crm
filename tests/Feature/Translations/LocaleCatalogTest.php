@@ -7,6 +7,7 @@ namespace Tests\Feature\Translations;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Finder\SplFileInfo;
 use Tests\TestCase;
 
 class LocaleCatalogTest extends TestCase
@@ -36,9 +37,46 @@ class LocaleCatalogTest extends TestCase
     }
 
     #[Test]
-    public function japanese_catalog_translates_every_english_key(): void
+    #[DataProvider('catalogs')]
+    public function catalog_translates_every_english_key(string $locale): void
     {
-        $missingKeys = array_keys(array_diff_key($this->catalog('en'), $this->catalog('ja')));
+        $missingKeys = array_keys(array_diff_key($this->catalog('en'), $this->catalog($locale)));
+
+        $this->assertSame([], $missingKeys, "Missing {$locale} translations");
+    }
+
+    #[Test]
+    #[DataProvider('catalogs')]
+    public function catalog_keys_are_sorted_alphabetically(string $locale): void
+    {
+        $keys = array_keys($this->catalog($locale));
+        $sortedKeys = $keys;
+        usort($sortedKeys, fn (string $a, string $b): int => strcasecmp($a, $b) ?: strcmp($a, $b));
+
+        $this->assertSame($sortedKeys, $keys, "lang/{$locale}.json keys are not sorted case-insensitively");
+    }
+
+    #[Test]
+    public function every_key_used_in_the_code_is_in_the_english_catalog(): void
+    {
+        $files = [
+            ...File::allFiles(app_path()),
+            ...File::allFiles(resource_path('views')),
+        ];
+
+        $keys = collect($files)
+            ->flatMap(function (SplFileInfo $file): array {
+                preg_match_all('/(?:__|@lang|trans)\(\s*([\'"])((?:(?!\1)[^\\\\]|\\\\.)*)\1\s*[,)]/', $file->getContents(), $matches);
+
+                return array_map(stripslashes(...), $matches[2]);
+            })
+            ->reject(fn (string $key): bool => $this->isGroupKey($key))
+            ->unique()
+            ->values();
+
+        $this->assertNotEmpty($keys);
+
+        $missingKeys = $keys->reject(fn (string $key): bool => array_key_exists($key, $this->catalog('en')))->values()->all();
 
         $this->assertSame([], $missingKeys);
     }
@@ -92,6 +130,19 @@ class LocaleCatalogTest extends TestCase
     private function catalog(string $locale): array
     {
         return json_decode(File::get(lang_path($locale.'.json')), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Keys such as "calendar.Monday" or "package::file.key" live in PHP translation files, not in the JSON catalogs.
+     */
+    private function isGroupKey(string $key): bool
+    {
+        if (str_contains($key, '::')) {
+            return true;
+        }
+
+        return preg_match('/^([\w-]+)\.[\w.-]+$/', $key, $matches) === 1
+            && is_file(lang_path('en/'.$matches[1].'.php'));
     }
 
     /**
