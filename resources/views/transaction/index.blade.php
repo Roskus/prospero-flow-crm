@@ -37,11 +37,11 @@
             </select>
         </div>
         <div class="col-6 col-md-3">
-            <label for="from" class="form-label">{{ __('From') }}</label>
+            <label for="from" class="form-label">{{ __('Start date') }}</label>
             <input type="date" name="from" id="from" value="{{ $filters['from'] ?? '' }}" class="form-control">
         </div>
         <div class="col-6 col-md-3">
-            <label for="to" class="form-label">{{ __('To') }}</label>
+            <label for="to" class="form-label">{{ __('End date') }}</label>
             <input type="date" name="to" id="to" value="{{ $filters['to'] ?? '' }}" class="form-control">
         </div>
         <div class="col-12 col-md-6 d-flex gap-2">
