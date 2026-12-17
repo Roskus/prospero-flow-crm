@@ -201,7 +201,7 @@
 <script>
 const Transaction = {
     delete: function(id, name) {
-        if (confirm(`{{ __('Are you sure you want to delete') }} "${name}"?`)) {
+        if (confirm(`${@js(__('Are you sure you want to delete'))} "${name}"?`)) {
             fetch(`/transaction/delete/${id}`, {
                 method: 'DELETE',
                 headers: {

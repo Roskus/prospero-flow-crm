@@ -76,7 +76,7 @@
                                     </a>
                                     <form method="POST" action="{{ url('bank/delete/' . $bank->uuid) }}"
                                           class="d-inline"
-                                          onsubmit="return confirm('{{ __('Are you sure you want to delete') }}?')">
+                                          onsubmit="return confirm(@js(__('Are you sure you want to delete').'?'))">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm" title="{{ __('Delete') }}">

@@ -53,7 +53,7 @@
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ url('/branch/delete/'.$branch->id) }}" class="d-inline"
-                                              onsubmit="return confirm('{{ __('Are you sure you want to delete this branch?') }}')">
+                                              onsubmit="return confirm(@js(__('Are you sure you want to delete this branch?')))">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}">

@@ -4,7 +4,7 @@
             <div class="modal-header">
                 <h5 class="modal-title">{{ __('Event') }}</h5>
                 <div class="d-flex justify-content-between align-items-center">
-                    <form method="POST" id="form_delete" class="invisible" onsubmit="return confirm('{{ __('Are you sure you want to delete this event?') }}')">
+                    <form method="POST" id="form_delete" class="invisible" onsubmit="return confirm(@js(__('Are you sure you want to delete this event?')))">
                         @csrf
                         @method('DELETE')
                         <input type="hidden" name="id" class="event_id">

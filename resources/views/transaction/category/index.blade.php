@@ -78,7 +78,7 @@ const TransactionCategory = {
         document.getElementById('btnCancel').classList.add('d-none');
     },
     delete: function(id, name) {
-        if (confirm(`{{ __('Are you sure you want to delete') }} "${name}"?`)) {
+        if (confirm(`${@js(__('Are you sure you want to delete'))} "${name}"?`)) {
             fetch(`/transaction/category/delete/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }

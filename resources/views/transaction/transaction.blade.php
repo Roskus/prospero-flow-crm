@@ -209,7 +209,7 @@
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger"
                                         title="{{ __('Remove') }}"
-                                        onclick="if(confirm('{{ __('Remove attachment?') }}')) { var f=document.createElement('form');f.method='POST';f.action='{{ url('/transaction/attachment/' . $transaction->id) }}';var i=document.createElement('input');i.name='_token';i.value='{{ csrf_token() }}';f.appendChild(i);var m=document.createElement('input');m.name='_method';m.value='DELETE';f.appendChild(m);document.body.appendChild(f);f.submit(); }">
+                                        onclick="if(confirm(@js(__('Remove attachment?')))) { var f=document.createElement('form');f.method='POST';f.action='{{ url('/transaction/attachment/' . $transaction->id) }}';var i=document.createElement('input');i.name='_token';i.value='{{ csrf_token() }}';f.appendChild(i);var m=document.createElement('input');m.name='_method';m.value='DELETE';f.appendChild(m);document.body.appendChild(f);f.submit(); }">
                                     <i class="las la-times"></i>
                                 </button>
                             </div>

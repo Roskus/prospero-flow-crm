@@ -38,7 +38,7 @@
                         @csrf
                         <button type="submit" class="btn btn-xs btn-success">{{ __('Approve') }}</button>
                     </form>
-                    <form method="POST" action="{{ url("/rrhh/approvals/{$r->id}/reject") }}" style="display:inline" onsubmit="return confirm('{{ __('Are you sure?') }}')">
+                    <form method="POST" action="{{ url("/rrhh/approvals/{$r->id}/reject") }}" style="display:inline" onsubmit="return confirm(@js(__('Are you sure?')))">
                         @csrf
                         <button type="submit" class="btn btn-xs btn-danger">{{ __('Reject') }}</button>
                     </form>

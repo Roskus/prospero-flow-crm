@@ -20,7 +20,7 @@
         </div>
         @can('delete asset')
             <form method="POST" action="{{ url('/inventory/delete/'.$asset->id) }}" class="d-inline"
-                  onsubmit="return confirm('{{ __('Are you sure you want to delete this asset?') }}')">
+                  onsubmit="return confirm(@js(__('Are you sure you want to delete this asset?')))">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger"><i class="las la-trash"></i> {{ __('Delete') }}</button>
@@ -186,7 +186,7 @@
                                             <td class="text-nowrap">
                                                 <a href="{{ url('/inventory/maintenance/update/'.$maintenance->id) }}" class="btn btn-xs btn-warning" title="{{ __('Edit') }}"><i class="las la-pen"></i></a>
                                                 <form method="POST" action="{{ url('/inventory/maintenance/delete/'.$maintenance->id) }}" class="d-inline"
-                                                      onsubmit="return confirm('{{ __('Are you sure you want to delete this maintenance record?') }}')">
+                                                      onsubmit="return confirm(@js(__('Are you sure you want to delete this maintenance record?')))">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}"><i class="las la-trash"></i></button>

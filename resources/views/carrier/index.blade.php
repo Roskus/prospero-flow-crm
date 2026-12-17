@@ -45,7 +45,7 @@
                                         <i class="las la-pen"></i>
                                     </a>
                                     <form method="POST" action="{{ url('/carrier/delete/'.$carrier->id) }}" class="d-inline"
-                                          onsubmit="return confirm('{{ __('Are you sure you want to delete this carrier?') }}')">
+                                          onsubmit="return confirm(@js(__('Are you sure you want to delete this carrier?')))">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}">

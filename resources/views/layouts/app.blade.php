@@ -129,7 +129,7 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="#" onclick="ProspectFlow.exit('{{ __('Do you want to exit?') }}')" class="dropdown-item">
+                                    <a href="#" onclick="ProspectFlow.exit(@js(__('Do you want to exit?')))" class="dropdown-item">
                                         <i class="las la-door-open"></i> {{ __('Exit') }}</a>
                                     <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                                         {{ csrf_field() }}
