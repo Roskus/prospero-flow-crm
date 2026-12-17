@@ -241,7 +241,7 @@
 <script>
 const BankCard = {
     delete: function(id) {
-        if (confirm('{{ __('Are you sure you want to delete this card?') }}')) {
+        if (confirm(@js(__('Are you sure you want to delete this card?')))) {
             fetch(`/bank-card/delete/${id}`, {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }

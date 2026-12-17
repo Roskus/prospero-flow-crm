@@ -117,7 +117,7 @@
                 @can('delete company')
                 @unless($company->trashed())
                 <form method="POST" action="{{ url("/company/delete/$company->id") }}" class="d-inline"
-                      onsubmit="return confirm('{{ __('Are you sure you want to delete this company?') }}')">
+                      onsubmit="return confirm(@js(__('Are you sure you want to delete this company?')))">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-danger" title="{{ __('Delete') }}">
@@ -126,7 +126,7 @@
                 </form>
                 @else
                 <form method="POST" action="{{ url("/company/restore/$company->id") }}" class="d-inline"
-                      onsubmit="return confirm('{{ __('Are you sure you want to restore this company?') }}')">
+                      onsubmit="return confirm(@js(__('Are you sure you want to restore this company?')))">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="btn btn-success" title="{{ __('Restore') }}">

@@ -71,7 +71,7 @@
                                     </a>
                                     <form method="POST" action="{{ url('/bank-account/delete/' . $account->id) }}"
                                           class="d-inline"
-                                          onsubmit="return confirm('{{ __('Are you sure you want to delete this account?') }}')">
+                                          onsubmit="return confirm(@js(__('Are you sure you want to delete this account?')))">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}">

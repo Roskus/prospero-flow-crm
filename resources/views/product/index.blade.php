@@ -78,7 +78,7 @@
                     @can('delete product')
                     <form method="POST" action="{{ url("/product/delete/$product->id") }}"
                           class="d-inline"
-                          onsubmit="return confirm('{{ __('Are you sure you want to delete this product?') }}')">
+                          onsubmit="return confirm(@js(__('Are you sure you want to delete this product?')))">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn bt-xs btn-danger">

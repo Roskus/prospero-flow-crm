@@ -56,6 +56,24 @@ class LocaleCatalogTest extends TestCase
         $this->assertSame($sortedKeys, $keys, "lang/{$locale}.json keys are not sorted case-insensitively");
     }
 
+    /**
+     * Translations may contain apostrophes (l'ordine, l'utilisateur), which end a quoted JavaScript string.
+     */
+    #[Test]
+    public function views_pass_translations_to_javascript_through_the_js_directive(): void
+    {
+        $offendingLines = collect(File::allFiles(resource_path('views')))
+            ->flatMap(function (SplFileInfo $file): array {
+                $lines = preg_grep('/\'\{\{\s*__\(|`[^`]*\{\{\s*__\(/', explode("\n", $file->getContents()));
+
+                return array_map(fn (string $line): string => $file->getRelativePathname().': '.trim($line), $lines);
+            })
+            ->values()
+            ->all();
+
+        $this->assertSame([], $offendingLines);
+    }
+
     #[Test]
     public function every_key_used_in_the_code_is_in_the_english_catalog(): void
     {

@@ -141,7 +141,7 @@ function editEntry(id, date, start, end, notes) {
     document.getElementById('end_time').value = end;
     document.getElementById('notes').value = notes;
     document.getElementById('entryForm').action = '{{ url("/rrhh/time-entries/update") }}/' + id;
-    document.getElementById('entrySaveBtn').textContent = '{{ __("Update") }}';
+    document.getElementById('entrySaveBtn').textContent = @js(__("Update"));
     document.getElementById('manualEntryForm').style.display = '';
 }
 
@@ -152,7 +152,7 @@ function resetEntryForm() {
     document.getElementById('end_time').value = '';
     document.getElementById('notes').value = '';
     document.getElementById('entryForm').action = '{{ url("/rrhh/time-entries/save") }}';
-    document.getElementById('entrySaveBtn').textContent = '{{ __("Save") }}';
+    document.getElementById('entrySaveBtn').textContent = @js(__("Save"));
 }
 </script>
 @endpush

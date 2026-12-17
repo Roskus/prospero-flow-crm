@@ -285,7 +285,7 @@
 <script>
     const Customer = {
         delete : function(id, name) {
-            let message = `{{ __('Are you sure you want to delete the customer: ') }}${name}?`;
+            let message = `${@js(__('Are you sure you want to delete the customer: '))}${name}?`;
             let res = confirm(message);
             if(res)
                 window.location = '{{ url('/customer/delete') }}/'+id;

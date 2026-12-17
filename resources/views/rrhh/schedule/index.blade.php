@@ -64,7 +64,7 @@
                         </td>
                         <td class="text-nowrap">
                             <a href="#" class="btn btn-xs btn-warning text-white" onclick="editSchedule({{ $block->id }}, {{ $block->day_of_week }}, '{{ substr($block->start_time, 0, 5) }}', '{{ substr($block->end_time, 0, 5) }}', '{{ $block->type }}'); return false;"><i class="las la-pen"></i></a>
-                            <a href="{{ url("/rrhh/schedule/delete/{$block->id}?user_id={$employee_id}") }}" class="btn btn-xs btn-danger" onclick="return confirm('{{ __('Are you sure?') }}')"><i class="las la-trash-alt"></i></a>
+                            <a href="{{ url("/rrhh/schedule/delete/{$block->id}?user_id={$employee_id}") }}" class="btn btn-xs btn-danger" onclick="return confirm(@js(__('Are you sure?')))"><i class="las la-trash-alt"></i></a>
                         </td>
                     </tr>
                     @endforeach
@@ -129,7 +129,7 @@ function editSchedule(id, day, start, end, type) {
     document.getElementById('edit_end_time').value = end;
     document.getElementById('edit_type').value = type;
     document.getElementById('scheduleForm').action = '{{ url("/rrhh/schedule/update") }}/' + id;
-    document.getElementById('scheduleSaveBtn').textContent = '{{ __("Update") }}';
+    document.getElementById('scheduleSaveBtn').textContent = @js(__("Update"));
     document.getElementById('addBlockForm').style.display = '';
 }
 
@@ -139,7 +139,7 @@ function resetScheduleForm() {
     document.getElementById('edit_end_time').value = '';
     document.getElementById('edit_type').value = 'work';
     document.getElementById('scheduleForm').action = '{{ url("/rrhh/schedule/save") }}';
-    document.getElementById('scheduleSaveBtn').textContent = '{{ __("Save") }}';
+    document.getElementById('scheduleSaveBtn').textContent = @js(__("Save"));
 }
 </script>
 @endpush

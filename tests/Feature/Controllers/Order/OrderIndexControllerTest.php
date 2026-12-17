@@ -45,6 +45,22 @@ class OrderIndexControllerTest extends TestCase
     }
 
     #[Test]
+    public function confirmation_messages_with_an_apostrophe_stay_valid_javascript(): void
+    {
+        $this->user->update(['lang' => 'it']);
+        $order = Order::factory()->create([
+            'company_id' => $this->user->company_id,
+            'status' => Order::PENDING,
+        ]);
+
+        $response = $this->get('/order');
+
+        $response->assertOk();
+        $response->assertSee("confirm('Sei sicuro di voler confermare l\\u0027ordine: {$order->order_number}?')", false);
+        $response->assertDontSee("l&#039;ordine: {$order->order_number}?')", false);
+    }
+
+    #[Test]
     public function it_does_not_render_a_confirm_form_for_orders_without_an_order_number(): void
     {
         $this->createOrderWithoutNumber();

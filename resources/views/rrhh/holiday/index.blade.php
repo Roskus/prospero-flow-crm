@@ -64,7 +64,7 @@
                     <button type="button" class="btn btn-xs btn-warning text-white" title="{{ __('Edit') }}"
                             onclick="editHoliday(this.dataset.id, this.dataset.date, this.dataset.name)"
                             data-id="{{ $holiday->id }}" data-date="{{ $holiday->date->format('Y-m-d') }}" data-name="{{ $holiday->name }}"><i class="las la-pen"></i></button>
-                    <form action="{{ url("/rrhh/holidays/delete/{$holiday->id}") }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('Are you sure?') }}')">
+                    <form action="{{ url("/rrhh/holidays/delete/{$holiday->id}") }}" method="POST" class="d-inline" onsubmit="return confirm(@js(__('Are you sure?')))">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-xs btn-danger" title="{{ __('Delete') }}"><i class="las la-trash-alt"></i></button>
@@ -86,7 +86,7 @@ function editHoliday(id, date, name) {
     document.getElementById('edit_holiday_date').value = date;
     document.getElementById('edit_holiday_name').value = name;
     document.getElementById('holidayFormEl').action = '{{ url("/rrhh/holidays/update") }}/' + id;
-    document.getElementById('holidaySaveBtn').textContent = '{{ __("Update") }}';
+    document.getElementById('holidaySaveBtn').textContent = @js(__("Update"));
     document.getElementById('holidayForm').style.display = '';
 }
 
@@ -95,7 +95,7 @@ function resetHolidayForm() {
     document.getElementById('edit_holiday_date').value = '';
     document.getElementById('edit_holiday_name').value = '';
     document.getElementById('holidayFormEl').action = '{{ url("/rrhh/holidays/save") }}';
-    document.getElementById('holidaySaveBtn').textContent = '{{ __("Save") }}';
+    document.getElementById('holidaySaveBtn').textContent = @js(__("Save"));
 }
 </script>
 @endpush

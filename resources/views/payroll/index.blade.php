@@ -63,7 +63,7 @@
                 <td>{{ $payroll->notes }}</td>
                 <td class="text-nowrap">
                     <a href="{{ url("/payroll/update/{$payroll->id}") }}" class="btn btn-xs btn-warning text-white"><i class="las la-pen"></i></a>
-                    <a href="{{ url("/payroll/delete/{$payroll->id}") }}" class="btn btn-xs btn-danger" onclick="return confirm('{{ __('Are you sure?') }}')"><i class="las la-trash-alt"></i></a>
+                    <a href="{{ url("/payroll/delete/{$payroll->id}") }}" class="btn btn-xs btn-danger" onclick="return confirm(@js(__('Are you sure?')))"><i class="las la-trash-alt"></i></a>
                 </td>
             </tr>
             @empty

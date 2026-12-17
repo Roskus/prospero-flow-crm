@@ -65,7 +65,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('Delete payment') }}"
-                                                onclick="return confirm('{{ __('Are you sure you want to delete this payment?') }}')">
+                                                onclick="return confirm(@js(__('Are you sure you want to delete this payment?')))">
                                             <i class="las la-trash"></i>
                                         </button>
                                     </form>
@@ -105,7 +105,7 @@
             @unless($invoice->isCancelled())
             <form method="POST" action="{{ route('invoice.cancel', $invoice->id) }}" style="display:inline;">
                 @csrf
-                <button type="submit" class="btn btn-lg btn-outline-danger" onclick="return confirm('{{ __('Are you sure you want to cancel the invoice :number?', ['number' => $invoice->fullNumber()]) }}')">
+                <button type="submit" class="btn btn-lg btn-outline-danger" onclick="return confirm(@js(__('Are you sure you want to cancel the invoice :number?', ['number' => $invoice->fullNumber()])))">
                     <i class="las la-ban"></i> {{ __('Cancel invoice') }}
                 </button>
             </form>
