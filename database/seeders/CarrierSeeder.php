@@ -66,6 +66,11 @@ class CarrierSeeder extends Seeder
             ['name' => 'Talkmobile', 'website' => 'https://www.talkmobile.co.uk'],
             ['name' => 'VOXI', 'website' => 'https://www.voxi.co.uk'],
         ],
+        'ee' => [
+            ['name' => 'Telia', 'website' => 'https://www.telia.ee'],
+            ['name' => 'Elisa', 'website' => 'https://www.elisa.ee'],
+            ['name' => 'Tele2', 'website' => 'https://tele2.ee'],
+        ],
         'pa' => [
             ['name' => '+Móvil', 'website' => 'https://www.masmovilpanama.com'],
             ['name' => 'Tigo', 'website' => 'https://www.tigo.com.pa'],

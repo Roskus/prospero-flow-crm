@@ -20,6 +20,7 @@ class CarrierSeederTest extends TestCase
         $this->assertSame(array_sum(array_map('count', CarrierSeeder::CARRIERS)), Carrier::query()->count());
         $this->assertSame(count(CarrierSeeder::CARRIERS['es']), Carrier::query()->where('country_id', 'es')->count());
         $this->assertEqualsCanonicalizing(['Claro', 'Personal', 'Movistar', 'Tuenti'], Carrier::query()->where('country_id', 'ar')->pluck('name')->all());
+        $this->assertEqualsCanonicalizing(['Telia', 'Elisa', 'Tele2'], Carrier::query()->where('country_id', 'ee')->pluck('name')->all());
         $this->assertEqualsCanonicalizing(['+Móvil', 'Tigo'], Carrier::query()->where('country_id', 'pa')->pluck('name')->all());
         $this->assertSame(3, Carrier::query()->where('name', 'Movistar')->count());
     }
