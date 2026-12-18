@@ -27,6 +27,10 @@ return [
 
     'name' => env('APP_NAME', 'Prospero Flow CRM'),
 
+    'short_name' => env('APP_SHORT_NAME', 'ProsperoFlow CRM'),
+
+    'description' => env('APP_DESCRIPTION', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
@@ -75,6 +79,20 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     'asset_url' => env('ASSET_URL'),
+
+    'api_url' => env('APP_API_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Force HTTPS
+    |--------------------------------------------------------------------------
+    |
+    | Generate HTTPS URLs outside production too, e.g. behind a TLS proxy.
+    | Production always generates HTTPS URLs.
+    |
+    */
+
+    'force_https' => (bool) env('APP_FORCE_HTTPS', false),
 
     /*
     |--------------------------------------------------------------------------

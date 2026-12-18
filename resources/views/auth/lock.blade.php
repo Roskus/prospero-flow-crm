@@ -46,7 +46,7 @@
         @endif
         @if(!App::environment('production'))
             <span class="float-right">
-                <small class="">{{ env('APP_ENV') }}</small>
+                <small class="">{{ app()->environment() }}</small>
             </span>
         @endif
         </div>

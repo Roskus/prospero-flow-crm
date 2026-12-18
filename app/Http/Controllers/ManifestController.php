@@ -20,9 +20,9 @@ class ManifestController extends Controller
     {
         $manifest = [
             'lang' => $locale,
-            'name' => env('APP_NAME'),
-            'short_name' => env('APP_SHORT_NAME'),
-            'description' => env('APP_DESCRIPTION', ''),
+            'name' => config('app.name'),
+            'short_name' => config('app.short_name'),
+            'description' => config('app.description'),
             'display' => 'fullscreen',
             'orientation' => 'portrait',
             'background_color' => 'white',

@@ -57,7 +57,7 @@ Route::get('/campaign/open/{recipient}', [CampaignOpenController::class, 'open']
     ->middleware('signed:relative')
     ->name('campaign.open');
 
-Auth::routes(['register' => env('APP_ENV') != 'production']);
+Auth::routes(['register' => ! app()->isProduction()]);
 
 Route::get('/lock', [LockController::class, 'index']);
 Route::post('/unlock', [UnlockController::class, 'unlock'])->name('unlock');

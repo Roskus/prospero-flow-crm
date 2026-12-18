@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OAT;
 use OpenApi\Generator;
 
-define('API_HOST', env('APP_API_URL'));
+define('API_HOST', config('app.api_url'));
 
 #[
     OAT\Info(
