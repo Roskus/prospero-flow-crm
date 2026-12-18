@@ -1,3 +1,3 @@
 <?php
 
-const APP_VERSION = '5.57.75';
+const APP_VERSION = '5.57.76';

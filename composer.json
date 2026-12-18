@@ -54,6 +54,7 @@
         "yajra/laravel-auditable": "^13.0"
     },
     "require-dev": {
+        "baer-software/larabeacon": "^3.6",
         "barryvdh/laravel-debugbar": "^4.0",
         "brianium/paratest": "^7.20",
         "fakerphp/faker": "^1.24.1",
