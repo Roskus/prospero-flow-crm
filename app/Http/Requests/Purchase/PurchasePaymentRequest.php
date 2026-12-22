@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 /**
- * One payment that settles several open invoices of a supplier. Balances and ownership are checked in PurchaseService.
+ * One payment that settles several open invoices of a supplier. Balances and ownership are checked in PurchasePaymentService.
  */
 class PurchasePaymentRequest extends FormRequest
 {

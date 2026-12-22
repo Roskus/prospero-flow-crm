@@ -29,7 +29,7 @@ The CRM covers the sales side (orders, invoices, customer payments), but it has 
 ## Impact
 
 - **Database**: new tables `purchase`, `purchase_invoice`, `purchase_invoice_item`, `purchase_payment` (allocation of a transaction to supplier invoices), and new columns `company.track_stock` and `company.require_purchase_reference`.
-- **Models/Services**: new `Purchase`, `Purchase\Invoice`, `Purchase\InvoiceItem` and `PurchaseService` (save, confirm, cancel, stock, register payment). `TransactionObserver` also refreshes the supplier invoices its transaction pays.
+- **Models/Services**: new `Purchase`, `Purchase\Invoice`, `Purchase\InvoiceItem` and one service per entity: `PurchaseOrderService`, `PurchaseInvoiceService`, `PurchasePaymentService` and `PurchaseStockService`. `TransactionObserver` also refreshes the supplier invoices its transaction pays.
 - **HTTP**: new web routes module `routes/module/purchase.php` with its controllers and Form Requests, API endpoints under `/api/purchase`, `/api/purchase/invoice` and `/api/purchase/payment` with OAT attributes, plus a menu entry.
 - **Company form**: "Track stock" and "Require purchase reference" toggles.
 - **Permissions**: `PermissionSeeder` gets the new permissions for SuperAdmin, CompanyAdmin and Accountant.

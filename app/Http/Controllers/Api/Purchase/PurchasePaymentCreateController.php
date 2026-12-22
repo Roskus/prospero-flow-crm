@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\Purchase;
 
 use App\Http\Requests\Purchase\ApiPurchasePaymentRequest;
 use App\Models\Supplier;
-use App\Services\PurchaseService;
+use App\Services\PurchasePaymentService;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OAT;
 
@@ -45,7 +45,7 @@ class PurchasePaymentCreateController extends PurchaseApiController
             new OAT\Response(response: 422, description: 'Validation failed'),
         ]
     )]
-    public function create(ApiPurchasePaymentRequest $request, PurchaseService $purchaseService): JsonResponse
+    public function create(ApiPurchasePaymentRequest $request, PurchasePaymentService $purchasePaymentService): JsonResponse
     {
         $supplier = Supplier::withTrashed()->where('company_id', $request->user()->company_id)->find($request->integer('supplier_id'));
 
@@ -54,7 +54,7 @@ class PurchasePaymentCreateController extends PurchaseApiController
         }
 
         return $this->respond(fn (): JsonResponse => response()->json([
-            'payment' => $purchaseService->registerPayment($supplier, $request->paymentData()),
+            'payment' => $purchasePaymentService->register($supplier, $request->paymentData()),
         ], 201));
     }
 }

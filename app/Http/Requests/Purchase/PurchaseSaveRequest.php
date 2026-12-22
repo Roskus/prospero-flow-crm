@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 
 /**
- * Header of a purchase order. The reference rules depend on the company setting and live in PurchaseService.
+ * Header of a purchase order. The reference rules depend on the company setting and live in PurchaseOrderService.
  */
 class PurchaseSaveRequest extends FormRequest
 {

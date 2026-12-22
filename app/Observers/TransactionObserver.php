@@ -11,7 +11,7 @@ use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Transaction;
 use App\Services\ExchangeRateService;
 use App\Services\InvoiceService;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
 use Illuminate\Validation\ValidationException;
 
 class TransactionObserver
@@ -26,7 +26,7 @@ class TransactionObserver
     public function __construct(
         private ExchangeRateService $exchangeRateService,
         private InvoiceService $invoiceService,
-        private PurchaseService $purchaseService,
+        private PurchaseInvoiceService $purchaseInvoiceService,
     ) {}
 
     /**
@@ -107,10 +107,12 @@ class TransactionObserver
         $this->refreshPurchaseInvoices($transaction, $this->purchaseInvoiceIds($transaction));
     }
 
+    /**
+     * A restored payment counts again, the same way a deleted one stops counting.
+     */
     public function restored(Transaction $transaction): void
     {
-        $this->refreshInvoices($transaction, [$transaction->invoice_id]);
-        $this->refreshPurchaseInvoices($transaction, $this->purchaseInvoiceIds($transaction));
+        $this->deleted($transaction);
     }
 
     public function forceDeleting(Transaction $transaction): void
@@ -148,7 +150,7 @@ class TransactionObserver
             ->ofCompany((int) $transaction->company_id)
             ->whereIn('id', $purchaseInvoiceIds)
             ->get()
-            ->each(fn (PurchaseInvoice $invoice) => $this->purchaseService->refreshPaymentStatus($invoice));
+            ->each(fn (PurchaseInvoice $invoice) => $this->purchaseInvoiceService->refreshPaymentStatus($invoice));
     }
 
     /**

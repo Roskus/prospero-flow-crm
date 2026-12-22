@@ -8,15 +8,15 @@
 
 ## 2. Orders, invoices and stock
 
-- [x] 2.1 `PurchaseService::saveOrder()` and `cancelOrder()` (refuse with non-draft invoices, cancel drafts), plus the estimated total and invoiced difference accessors on `Purchase`. Verify: tests for saving, estimate 12.10 + 9.08 vs invoiced 12.10 + 10.50 gives difference 1.42, cancelling with only drafts, and the refusal with a confirmed invoice.
-- [x] 2.2 `PurchaseService::saveInvoice()` with lines and totals, refusing cancelled orders and non-draft invoices. Verify: tests that 1 × 22.00 at 45% gives 12.10, that 10 × 5.00 at 10% + 21% tax gives 45.00 / 9.45 / 54.45, and that the order total sums both invoices.
-- [x] 2.3 `PurchaseService::confirmInvoice()` with stock increment, cost update (conversion, last line wins, missing rate leaves cost) and `stock_applied`, honoring `company.track_stock`. Verify: tests for tracking on, tracking off, cost in same and other currency, and free-text lines ignored.
-- [x] 2.4 `PurchaseService::cancelInvoice()` refusing invoices with payments and reverting stock only when `stock_applied`. Verify: tests for cancel after stock, cancel of an invoice confirmed without tracking, and refusal with a payment.
+- [x] 2.1 `PurchaseOrderService::saveOrder()` and `cancelOrder()` (refuse with non-draft invoices, cancel drafts), plus the estimated total and invoiced difference accessors on `Purchase`. Verify: tests for saving, estimate 12.10 + 9.08 vs invoiced 12.10 + 10.50 gives difference 1.42, cancelling with only drafts, and the refusal with a confirmed invoice.
+- [x] 2.2 `PurchaseInvoiceService::saveInvoice()` with lines and totals, refusing cancelled orders and non-draft invoices. Verify: tests that 1 × 22.00 at 45% gives 12.10, that 10 × 5.00 at 10% + 21% tax gives 45.00 / 9.45 / 54.45, and that the order total sums both invoices.
+- [x] 2.3 `PurchaseInvoiceService::confirmInvoice()` and `PurchaseStockService` with stock increment, cost update (conversion, last line wins, missing rate leaves cost) and `stock_applied`, honoring `company.track_stock`. Verify: tests for tracking on, tracking off, cost in same and other currency, and free-text lines ignored.
+- [x] 2.4 `PurchaseInvoiceService::cancelInvoice()` refusing invoices with payments and reverting stock only when `stock_applied`. Verify: tests for cancel after stock, cancel of an invoice confirmed without tracking, and refusal with a payment.
 - [x] 2.5 `refreshOrderStatus()` (open/paid). Verify: test that an order becomes paid when its last invoice is paid and open again when a payment is deleted.
 
 ## 3. Supplier payments
 
-- [x] 3.1 `PurchaseService::registerPayment()`: one expense transaction and the `purchase_payment` rows; same supplier, company and currency; open invoices; amount ≤ balance; derived payment amount; account rules and cash fallback. Verify: tests for two invoices of one order (21.18, invoices and order paid), invoices of two orders in one payment, different suppliers rejected, above-balance rejected, USD paid in ARS (60000), transfer without account rejected, cash fallback.
+- [x] 3.1 `PurchasePaymentService::register()`: one expense transaction and the `purchase_payment` rows; same supplier, company and currency; open invoices; amount ≤ balance; derived payment amount; account rules and cash fallback. Verify: tests for two invoices of one order (21.18, invoices and order paid), invoices of two orders in one payment, different suppliers rejected, above-balance rejected, USD paid in ARS (60000), transfer without account rejected, cash fallback.
 - [x] 3.2 `refreshPaymentStatus()` and the `TransactionObserver` hooks (delete/restore/force delete) that refresh linked invoices and orders. Verify: test that deleting a payment shared across two orders restores every balance and status.
 - [x] 3.3 Block edits of amount, currency, exchange rate and supplier on transactions with allocations (observer plus transaction Form Requests, web and API). Verify: test that editing the amount is rejected and editing the reference succeeds.
 

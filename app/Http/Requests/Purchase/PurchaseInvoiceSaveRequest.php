@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 /**
- * Supplier invoice with its lines. Uniqueness of the number and the order rules live in PurchaseService.
+ * Supplier invoice with its lines. Uniqueness of the number and the order rules live in PurchaseInvoiceService.
  */
 class PurchaseInvoiceSaveRequest extends FormRequest
 {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Purchase;
 
 use App\Models\Purchase\Invoice as PurchaseInvoice;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OAT;
@@ -24,7 +24,7 @@ class PurchaseInvoiceDeleteController extends PurchaseApiController
             new OAT\Response(response: 409, description: 'The invoice is not a draft'),
         ]
     )]
-    public function delete(Request $request, int $id, PurchaseService $purchaseService): JsonResponse
+    public function delete(Request $request, int $id, PurchaseInvoiceService $purchaseInvoiceService): JsonResponse
     {
         $invoice = PurchaseInvoice::query()->ofCompany((int) $request->user()->company_id)->find($id);
 
@@ -32,8 +32,8 @@ class PurchaseInvoiceDeleteController extends PurchaseApiController
             return response()->json(['message' => 'Supplier invoice not found'], 404);
         }
 
-        return $this->respond(function () use ($invoice, $purchaseService): JsonResponse {
-            $purchaseService->deleteInvoice($invoice);
+        return $this->respond(function () use ($invoice, $purchaseInvoiceService): JsonResponse {
+            $purchaseInvoiceService->deleteInvoice($invoice);
 
             return response()->json(['message' => 'Supplier invoice deleted']);
         });

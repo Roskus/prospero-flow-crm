@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\Purchase;
 
 use App\Http\Requests\Purchase\PurchaseSaveRequest;
 use App\Models\Purchase;
-use App\Services\PurchaseService;
+use App\Services\PurchaseOrderService;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OAT;
 
@@ -26,7 +26,7 @@ class PurchaseUpdateController extends PurchaseApiController
             new OAT\Response(response: 422, description: 'Validation failed'),
         ]
     )]
-    public function update(PurchaseSaveRequest $request, int $id, PurchaseService $purchaseService): JsonResponse
+    public function update(PurchaseSaveRequest $request, int $id, PurchaseOrderService $purchaseOrderService): JsonResponse
     {
         $purchase = Purchase::query()->ofCompany((int) $request->user()->company_id)->find($id);
 
@@ -35,7 +35,7 @@ class PurchaseUpdateController extends PurchaseApiController
         }
 
         return $this->respond(fn (): JsonResponse => response()->json([
-            'purchase' => $purchaseService->saveOrder($request->user()->company, $request->validated(), $purchase)->load('invoices'),
+            'purchase' => $purchaseOrderService->saveOrder($request->user()->company, $request->validated(), $purchase)->load('invoices'),
         ]));
     }
 }

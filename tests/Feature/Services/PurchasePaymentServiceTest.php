@@ -12,15 +12,18 @@ use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\Transaction\Category;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
+use App\Services\PurchasePaymentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
-class PurchasePaymentTest extends TestCase
+class PurchasePaymentServiceTest extends TestCase
 {
-    private PurchaseService $purchaseService;
+    private PurchasePaymentService $paymentService;
+
+    private PurchaseInvoiceService $invoiceService;
 
     private Company $company;
 
@@ -32,7 +35,8 @@ class PurchasePaymentTest extends TestCase
     {
         parent::setUp();
 
-        $this->purchaseService = app(PurchaseService::class);
+        $this->paymentService = app(PurchasePaymentService::class);
+        $this->invoiceService = app(PurchaseInvoiceService::class);
         $this->company = Company::factory()->create(['currency' => 'EUR']);
         $this->branch = Branch::factory()->forCompany($this->company)->create(['name' => 'Centro']);
         $this->supplier = Supplier::factory()->create(['company_id' => $this->company->id, 'name' => 'Acme']);
@@ -266,7 +270,7 @@ class PurchasePaymentTest extends TestCase
         $invoice = $this->invoice($this->order(), '10');
         $this->pay([$invoice->id => '4']);
 
-        $this->expectValidationErrorOn('invoice', fn () => $this->purchaseService->cancelInvoice($invoice));
+        $this->expectValidationErrorOn('invoice', fn () => $this->invoiceService->cancelInvoice($invoice));
     }
 
     #[Test]
@@ -310,7 +314,7 @@ class PurchasePaymentTest extends TestCase
     {
         $invoice = $this->invoice($this->order(), '10');
 
-        $this->expectValidationErrorOn('invoices.3.amount', fn () => $this->purchaseService->registerPayment($this->supplier, [
+        $this->expectValidationErrorOn('invoices.3.amount', fn () => $this->paymentService->register($this->supplier, [
             'invoices' => [3 => ['id' => $invoice->id, 'amount' => '25']],
             'payment_method' => Transaction::METHOD_CARD,
         ]));
@@ -347,7 +351,7 @@ class PurchasePaymentTest extends TestCase
      */
     private function pay(array $amounts, array $data = []): Transaction
     {
-        return $this->purchaseService->registerPayment($this->supplier, [
+        return $this->paymentService->register($this->supplier, [
             'invoices' => collect($amounts)->map(fn (string $amount, int $id): array => ['id' => $id, 'amount' => $amount])->values()->all(),
             'payment_method' => Transaction::METHOD_CARD,
             ...$data,

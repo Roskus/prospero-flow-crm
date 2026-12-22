@@ -7,21 +7,21 @@ namespace App\Http\Controllers\Purchase\Invoice;
 use App\Http\Controllers\MainController;
 use App\Http\Requests\Purchase\PurchaseInvoiceSaveRequest;
 use App\Models\Purchase\Invoice as PurchaseInvoice;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 
 class PurchaseInvoiceUpdateController extends MainController
 {
-    public function update(PurchaseInvoiceSaveRequest $request, int $id, PurchaseService $purchaseService): RedirectResponse
+    public function update(PurchaseInvoiceSaveRequest $request, int $id, PurchaseInvoiceService $purchaseInvoiceService): RedirectResponse
     {
         $invoice = PurchaseInvoice::query()->ofCompany($request->user()->company_id)->with('purchase')->findOrFail($id);
 
-        DB::transaction(function () use ($request, $invoice, $purchaseService): void {
-            $saved = $purchaseService->saveInvoice($invoice->purchase, $request->invoiceData(), $invoice);
+        DB::transaction(function () use ($request, $invoice, $purchaseInvoiceService): void {
+            $saved = $purchaseInvoiceService->saveInvoice($invoice->purchase, $request->invoiceData(), $invoice);
 
             if ($request->boolean('confirm')) {
-                $purchaseService->confirmInvoice($saved);
+                $purchaseInvoiceService->confirmInvoice($saved);
             }
         });
 

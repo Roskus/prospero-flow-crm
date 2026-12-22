@@ -47,7 +47,7 @@
 The supplier usually quotes the goods total and an estimated shipping cost when the order is placed. The shipping invoice often comes in different, because handling gets added. The two estimates are kept as plain nullable columns on `purchase`, so the order page can compare estimated against invoiced. They are informative only: payments and balances always come from the invoices. Two fields instead of a single estimated total keep the shipping deviation visible, which is the figure that changes.
 
 ### Status
-String constants as in `Invoice`. `Purchase\Invoice::DRAFT|CONFIRMED|PARTIALLY_PAID|PAID|CANCELLED`. `Purchase::OPEN|PAID|CANCELLED`; `paid` and `open` are recomputed by `PurchaseService::refreshOrderStatus()` whenever an invoice changes status. Overdue is computed (`due_date < today && balance > 0 && status in [confirmed, partially_paid]`), not stored, so no scheduled job is needed. The list's "overdue" filter uses `whereHas('invoices', …)`.
+String constants as in `Invoice`. `Purchase\Invoice::DRAFT|CONFIRMED|PARTIALLY_PAID|PAID|CANCELLED`. `Purchase::OPEN|PAID|CANCELLED`; `paid` and `open` are recomputed by `PurchaseOrderService::refreshOrderStatus()` whenever an invoice changes status. Overdue is computed (`due_date < today && balance > 0 && status in [confirmed, partially_paid]`), not stored, so no scheduled job is needed. The list's "overdue" filter uses `whereHas('invoices', …)`.
 
 ### Uniqueness rules
 MySQL has no partial unique index on "not cancelled", so both rules live in Form Requests:
@@ -56,7 +56,9 @@ MySQL has no partial unique index on "not cancelled", so both rules live in Form
 
 The composite indexes keep the lookups fast. A rare race is acceptable for manual data entry.
 
-### `PurchaseService`
+### Services
+
+One service per entity: `PurchaseOrderService` (orders), `PurchaseInvoiceService` (invoices and their paid status), `PurchasePaymentService` (supplier payments) and `PurchaseStockService` (stock and cost on confirmation and cancellation). `ExchangeRateService::resolveRate()` gives the rate of an invoice or payment.
 - `saveOrder(array $data, ?Purchase $purchase)`: creates or updates the order header. Changing supplier or currency is refused once any invoice is non-draft.
 - `cancelOrder(Purchase $purchase)`: refuses if any invoice is confirmed, partially paid or paid, and cancels its drafts.
 - `saveInvoice(Purchase $purchase, array $data, ?Purchase\Invoice $invoice)`: creates or updates a draft with lines in a DB transaction and computes totals with the invoice line-total rules (`InvoiceService::lineTotals()`, extracted to a shared helper if that reads better). It refuses on cancelled orders.

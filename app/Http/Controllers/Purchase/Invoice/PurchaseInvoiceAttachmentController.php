@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Purchase\Invoice;
 
 use App\Http\Controllers\MainController;
 use App\Models\Purchase\Invoice as PurchaseInvoice;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,7 +19,7 @@ class PurchaseInvoiceAttachmentController extends MainController
     public function download(Request $request, int $id): StreamedResponse
     {
         $invoice = PurchaseInvoice::query()->ofCompany($request->user()->company_id)->findOrFail($id);
-        $disk = Storage::disk(PurchaseService::ATTACHMENT_DISK);
+        $disk = Storage::disk(PurchaseInvoiceService::ATTACHMENT_DISK);
 
         abort_if($invoice->attachment === null || ! $disk->exists($invoice->attachment), 404);
 

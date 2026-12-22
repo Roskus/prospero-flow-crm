@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Api\Purchase;
 
 use App\Http\Requests\Purchase\ApiPurchaseInvoiceCreateRequest;
 use App\Models\Purchase;
-use App\Services\PurchaseService;
+use App\Services\PurchaseInvoiceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OAT;
@@ -26,7 +26,7 @@ class PurchaseInvoiceCreateController extends PurchaseApiController
             new OAT\Response(response: 422, description: 'Validation failed'),
         ]
     )]
-    public function create(ApiPurchaseInvoiceCreateRequest $request, PurchaseService $purchaseService): JsonResponse
+    public function create(ApiPurchaseInvoiceCreateRequest $request, PurchaseInvoiceService $purchaseInvoiceService): JsonResponse
     {
         $purchase = Purchase::query()->ofCompany((int) $request->user()->company_id)->find($request->integer('purchase_id'));
 
@@ -34,11 +34,11 @@ class PurchaseInvoiceCreateController extends PurchaseApiController
             return response()->json(['message' => 'Purchase order not found'], 404);
         }
 
-        return $this->respond(function () use ($request, $purchase, $purchaseService): JsonResponse {
-            $invoice = DB::transaction(function () use ($request, $purchase, $purchaseService) {
-                $invoice = $purchaseService->saveInvoice($purchase, $request->invoiceData());
+        return $this->respond(function () use ($request, $purchase, $purchaseInvoiceService): JsonResponse {
+            $invoice = DB::transaction(function () use ($request, $purchase, $purchaseInvoiceService) {
+                $invoice = $purchaseInvoiceService->saveInvoice($purchase, $request->invoiceData());
 
-                return $request->boolean('confirm') ? $purchaseService->confirmInvoice($invoice) : $invoice;
+                return $request->boolean('confirm') ? $purchaseInvoiceService->confirmInvoice($invoice) : $invoice;
             });
 
             return response()->json(['invoice' => $invoice->fresh(['items'])], 201);

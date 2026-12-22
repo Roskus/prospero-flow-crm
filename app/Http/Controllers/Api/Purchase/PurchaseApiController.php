@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 abstract class PurchaseApiController extends ApiController
 {
     /**
-     * Error keys PurchaseService uses for status rules rather than for fields.
+     * Error keys the purchase services use for status rules rather than for fields.
      */
     private const array CONFLICT_KEYS = ['purchase', 'invoice'];
 
