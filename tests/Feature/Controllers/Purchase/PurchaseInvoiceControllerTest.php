@@ -137,6 +137,18 @@ class PurchaseInvoiceControllerTest extends TestCase
     }
 
     #[Test]
+    public function an_attachment_over_five_megabytes_is_rejected(): void
+    {
+        Storage::fake('local');
+
+        $this->post(route('purchase.invoice.save', $this->purchase->id), $this->invoiceData([
+            'attachment' => UploadedFile::fake()->create('scan.pdf', 5121, 'application/pdf'),
+        ]))->assertSessionHasErrors('attachment');
+
+        $this->assertSame(0, PurchaseInvoice::count());
+    }
+
+    #[Test]
     public function a_confirmed_invoice_cannot_be_edited(): void
     {
         $invoice = PurchaseInvoice::factory()->confirmed()->create(['purchase_id' => $this->purchase->id]);

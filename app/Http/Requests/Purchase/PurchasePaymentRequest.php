@@ -48,7 +48,7 @@ class PurchasePaymentRequest extends FormRequest
             'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
             'payment_date' => ['nullable', 'date_format:Y-m-d'],
             'reference' => ['nullable', 'string', 'max:80'],
-            'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'],
         ];
     }
 

@@ -55,7 +55,7 @@ class PurchaseInvoiceSaveRequest extends FormRequest
             'issue_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
             'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
-            'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'],
             'confirm' => ['sometimes', 'boolean'],
             'items' => ['required', 'array', 'min:1', 'max:500'],
             'items.*.product_id' => ['nullable', 'integer', Rule::exists('product', 'id')->where('company_id', $companyId)],
