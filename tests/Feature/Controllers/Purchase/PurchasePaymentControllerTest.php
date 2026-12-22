@@ -143,6 +143,35 @@ class PurchasePaymentControllerTest extends TestCase
         ])->assertForbidden();
     }
 
+    #[Test]
+    public function a_deleted_supplier_can_still_be_paid(): void
+    {
+        $invoice = $this->invoice($this->first, '10');
+        $this->supplier->delete();
+
+        $this->get(route('purchase.payment.create', $this->supplier->id))->assertOk()->assertSee($invoice->supplier_invoice_number);
+        $this->post(route('purchase.payment.save', $this->supplier->id), [
+            'invoices' => [['id' => $invoice->id, 'amount' => '10']],
+            'payment_method' => Transaction::METHOD_CARD,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(PurchaseInvoice::PAID, $invoice->fresh()->status);
+    }
+
+    #[Test]
+    public function a_failed_payment_keeps_the_amount_typed_in_each_row(): void
+    {
+        $this->invoice($this->first, '50');
+        $second = $this->invoice($this->second, '100');
+
+        $this->post(route('purchase.payment.save', $this->supplier->id), [
+            'invoices' => [1 => ['id' => $second->id, 'amount' => '25']],
+            'payment_method' => Transaction::METHOD_TRANSFER,
+        ])->assertSessionHasErrors('bank_account_id');
+
+        $this->assertSame('25', session()->getOldInput('invoices.1.amount'));
+    }
+
     private function invoice(Purchase $purchase, string $total, ?string $number = null): PurchaseInvoice
     {
         return PurchaseInvoice::factory()->total($total)->confirmed()->create([

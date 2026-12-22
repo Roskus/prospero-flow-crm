@@ -8,6 +8,7 @@ use App\Http\Controllers\MainController;
 use App\Models\Transaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PurchasePaymentDeleteController extends MainController
 {
@@ -22,9 +23,9 @@ class PurchasePaymentDeleteController extends MainController
             ->findOrFail($id);
 
         $invoiceId = $request->integer('invoice') ?: $payment->purchaseInvoices()->value('purchase_invoice.id');
-        $payment->delete();
+        DB::transaction(fn () => $payment->deleteOrFail());
 
         return redirect()->route('purchase.invoice.show', $invoiceId)
-            ->with(['status' => 'success', 'message' => __('Payment deleted')]);
+            ->with(['status' => 'success', 'message' => __('Supplier payment deleted')]);
     }
 }

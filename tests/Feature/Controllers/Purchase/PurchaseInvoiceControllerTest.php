@@ -16,6 +16,7 @@ use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class PurchaseInvoiceControllerTest extends TestCase
@@ -230,6 +231,31 @@ class PurchaseInvoiceControllerTest extends TestCase
         $this->actingAs($seller)->post(route('purchase.invoice.confirm', $invoice->id))->assertForbidden();
 
         $this->assertSame(PurchaseInvoice::DRAFT, $invoice->fresh()->status);
+    }
+
+    #[Test]
+    public function an_attachment_downloads_when_the_invoice_number_has_slashes(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('purchases/'.$this->user->company_id.'/file.pdf', '%PDF');
+        $invoice = PurchaseInvoice::factory()->create([
+            'purchase_id' => $this->purchase->id,
+            'supplier_invoice_number' => 'INV/2026/123',
+            'attachment' => 'purchases/'.$this->user->company_id.'/file.pdf',
+        ]);
+
+        $this->get(route('purchase.invoice.attachment', $invoice->id))
+            ->assertOk()
+            ->assertHeader('content-disposition', 'inline; filename=INV-2026-123.pdf');
+    }
+
+    #[Test]
+    public function a_user_who_only_updates_purchases_can_search_products(): void
+    {
+        $editor = User::factory()->create(['company_id' => $this->user->company_id]);
+        $editor->givePermissionTo(Permission::findOrCreate('update purchase', 'web'));
+
+        $this->actingAs($editor)->getJson(route('purchase.product.search', ['term' => 'x']))->assertOk();
     }
 
     /**

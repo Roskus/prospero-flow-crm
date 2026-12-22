@@ -136,7 +136,7 @@
     @can('pay purchase')
         @if($purchase->invoices->contains(fn ($invoice) => $invoice->isOpen()))
             <a href="{{ route('purchase.payment.create', ['supplier' => $purchase->supplier_id, 'purchase' => $purchase->id]) }}" class="btn btn-lg btn-success">
-                <i class="las la-money-bill-wave"></i> {{ __('Register payment') }}
+                <i class="las la-money-bill-wave"></i> {{ __('Register supplier payment') }}
             </a>
         @endif
     @endcan
@@ -146,13 +146,15 @@
         @endif
     @endcan
     @can('delete purchase')
-        @if(! $purchase->isCancelled() && ! $purchase->hasConfirmedInvoices())
+        @if(! $purchase->hasConfirmedInvoices())
+            @unless($purchase->isCancelled())
             <form method="POST" action="{{ route('purchase.cancel', $purchase->id) }}" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-lg btn-outline-danger" onclick="return confirm(@js(__('Are you sure you want to cancel this purchase order?')))">
                     <i class="las la-ban"></i> {{ __('Cancel purchase order') }}
                 </button>
             </form>
+            @endunless
             <form method="POST" action="{{ route('purchase.delete', $purchase->id) }}" class="d-inline">
                 @csrf
                 @method('DELETE')

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Purchase;
 
 use App\Helpers\CurrencyHelper;
+use App\Rules\PlainDecimal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -54,16 +55,16 @@ class PurchaseInvoiceSaveRequest extends FormRequest
             'supplier_invoice_number' => ['required', 'string', 'max:50'],
             'issue_date' => ['required', 'date_format:Y-m-d'],
             'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
-            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
+            'exchange_rate' => ['nullable', new PlainDecimal, 'numeric', 'gt:0', 'max:9999999999'],
             'attachment' => ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'],
             'confirm' => ['sometimes', 'boolean'],
             'items' => ['required', 'array', 'min:1', 'max:500'],
             'items.*.product_id' => ['nullable', 'integer', Rule::exists('product', 'id')->where('company_id', $companyId)],
             'items.*.description' => ['nullable', 'required_without:items.*.product_id', 'string', 'max:255'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:999999999'],
-            'items.*.unit_cost' => ['required', 'numeric', 'min:0', 'max:'.CurrencyHelper::MAX_AMOUNT],
-            'items.*.discount' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'items.*.tax' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'items.*.quantity' => ['required', new PlainDecimal, 'numeric', 'gt:0', 'max:999999999'],
+            'items.*.unit_cost' => ['required', new PlainDecimal, 'numeric', 'min:0', 'max:'.CurrencyHelper::MAX_AMOUNT],
+            'items.*.discount' => ['nullable', new PlainDecimal, 'numeric', 'min:0', 'max:100'],
+            'items.*.tax' => ['nullable', new PlainDecimal, 'numeric', 'min:0', 'max:100'],
         ];
     }
 

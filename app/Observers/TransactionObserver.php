@@ -33,7 +33,7 @@ class TransactionObserver
      * A payment that settles supplier invoices keeps the amounts it settled: correcting them means deleting the
      * payment and registering it again.
      *
-     * @throws ValidationException when the amount, currency, rate or supplier of a supplier payment changes
+     * @throws ValidationException when the amount, currency, rate, type or supplier of a supplier payment changes
      */
     public function updating(Transaction $transaction): void
     {
@@ -44,11 +44,12 @@ class TransactionObserver
         $changed = bccomp((string) $transaction->getOriginal('amount'), (string) $transaction->amount, 5) !== 0
             || bccomp((string) $transaction->getOriginal('exchange_rate'), (string) $transaction->exchange_rate, 6) !== 0
             || strtoupper((string) $transaction->getOriginal('currency')) !== strtoupper((string) $transaction->currency)
-            || (int) $transaction->getOriginal('supplier_id') !== (int) $transaction->supplier_id;
+            || (int) $transaction->getOriginal('supplier_id') !== (int) $transaction->supplier_id
+            || $transaction->getOriginal('type') !== $transaction->type;
 
         if ($changed) {
             throw ValidationException::withMessages([
-                'amount' => __('The amount, currency and supplier of a supplier payment cannot change; delete it and register it again'),
+                'amount' => __('The amount, currency, type and supplier of a supplier payment cannot change; delete it and register it again'),
             ]);
         }
     }
@@ -88,11 +89,16 @@ class TransactionObserver
     }
 
     /**
-     * Keeps the paid amount and status of the invoices the transaction pays, before and after the change.
+     * Keeps the paid amount and status of the invoices the transaction pays, before and after the change. Supplier
+     * invoices count only paid payments, so a status change refreshes them too.
      */
     public function saved(Transaction $transaction): void
     {
         $this->refreshInvoices($transaction, [$transaction->invoice_id, $transaction->getOriginal('invoice_id')]);
+
+        if ($transaction->wasChanged('status')) {
+            $this->refreshPurchaseInvoices($transaction, $this->purchaseInvoiceIds($transaction));
+        }
     }
 
     public function deleted(Transaction $transaction): void

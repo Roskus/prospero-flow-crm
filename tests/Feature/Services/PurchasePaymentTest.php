@@ -124,8 +124,8 @@ class PurchasePaymentTest extends TestCase
         $draft = PurchaseInvoice::factory()->total(10)->create(['purchase_id' => $purchase->id]);
         $cancelled = PurchaseInvoice::factory()->total(10)->cancelled()->create(['purchase_id' => $purchase->id]);
 
-        $this->expectValidationErrorOn('invoices.0.amount', fn () => $this->pay([$draft->id => '10']));
-        $this->expectValidationErrorOn('invoices.0.amount', fn () => $this->pay([$cancelled->id => '10']));
+        $this->expectValidationErrorOn('invoice', fn () => $this->pay([$draft->id => '10']));
+        $this->expectValidationErrorOn('invoice', fn () => $this->pay([$cancelled->id => '10']));
     }
 
     #[Test]
@@ -281,6 +281,39 @@ class PurchasePaymentTest extends TestCase
 
         $this->assertFalse($invoice->fresh()->isOverdue());
         $this->assertSame(0, PurchaseInvoice::query()->overdue()->count());
+    }
+
+    #[Test]
+    public function a_payment_set_back_to_pending_reopens_its_invoices(): void
+    {
+        $invoice = $this->invoice($this->order(), '10');
+        $payment = $this->pay([$invoice->id => '10']);
+
+        $payment->update(['status' => Transaction::PENDING]);
+
+        $this->assertSame(PurchaseInvoice::CONFIRMED, $invoice->fresh()->status);
+        $this->assertSame(0, bccomp('0', (string) $invoice->fresh()->paid_amount, 2));
+    }
+
+    #[Test]
+    public function a_supplier_payment_cannot_become_income(): void
+    {
+        $invoice = $this->invoice($this->order(), '10');
+        $payment = $this->pay([$invoice->id => '10']);
+
+        $this->expectValidationErrorOn('amount', fn () => $payment->update(['type' => Transaction::INCOME]));
+        $this->assertSame(Transaction::EXPENSE, $payment->fresh()->type);
+    }
+
+    #[Test]
+    public function an_amount_error_names_the_row_of_the_form(): void
+    {
+        $invoice = $this->invoice($this->order(), '10');
+
+        $this->expectValidationErrorOn('invoices.3.amount', fn () => $this->purchaseService->registerPayment($this->supplier, [
+            'invoices' => [3 => ['id' => $invoice->id, 'amount' => '25']],
+            'payment_method' => Transaction::METHOD_CARD,
+        ]));
     }
 
     /**

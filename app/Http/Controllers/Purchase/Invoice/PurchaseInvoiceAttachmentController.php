@@ -23,6 +23,8 @@ class PurchaseInvoiceAttachmentController extends MainController
 
         abort_if($invoice->attachment === null || ! $disk->exists($invoice->attachment), 404);
 
-        return $disk->response($invoice->attachment, $invoice->supplier_invoice_number.'.'.pathinfo($invoice->attachment, PATHINFO_EXTENSION));
+        $fileName = str_replace(['/', '\\'], '-', $invoice->supplier_invoice_number).'.'.pathinfo($invoice->attachment, PATHINFO_EXTENSION);
+
+        return $disk->response($invoice->attachment, $fileName);
     }
 }

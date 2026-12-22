@@ -7,6 +7,7 @@ namespace App\Models\Purchase;
 use App\Models\Purchase;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\ExchangeRateService;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -48,12 +49,12 @@ use OpenApi\Attributes as OAT;
         new OAT\Property(property: 'issue_date', description: 'Issue date', type: 'string', format: 'date', example: '2026-12-21'),
         new OAT\Property(property: 'due_date', description: 'Due date', type: 'string', format: 'date', example: '2027-01-20'),
         new OAT\Property(property: 'exchange_rate', description: 'Units of the company currency per unit of the order currency', type: 'string', example: '1.000000'),
-        new OAT\Property(property: 'subtotal', description: 'Sum of the line subtotals, without taxes', type: 'number', format: 'float', example: 12.10),
-        new OAT\Property(property: 'tax', description: 'Sum of the line taxes', type: 'number', format: 'float', example: 0),
-        new OAT\Property(property: 'total', description: 'Total including taxes', type: 'number', format: 'float', example: 12.10),
-        new OAT\Property(property: 'paid_amount', description: 'Amount paid in the order currency', type: 'number', format: 'float', example: 0),
+        new OAT\Property(property: 'subtotal', description: 'Sum of the line subtotals, without taxes', type: 'string', format: 'decimal', example: '12.10'),
+        new OAT\Property(property: 'tax', description: 'Sum of the line taxes', type: 'string', format: 'decimal', example: '0.00'),
+        new OAT\Property(property: 'total', description: 'Total including taxes', type: 'string', format: 'decimal', example: '12.10'),
+        new OAT\Property(property: 'paid_amount', description: 'Amount paid in the order currency', type: 'string', format: 'decimal', example: '0.00'),
         new OAT\Property(property: 'status', description: 'Invoice status', type: 'string', enum: ['draft', 'confirmed', 'partially_paid', 'paid', 'cancelled'], example: 'confirmed'),
-        new OAT\Property(property: 'amount_due', description: 'Amount still owed in the order currency', type: 'string', example: '12.10'),
+        new OAT\Property(property: 'amount_due', description: 'Amount still owed in the order currency', type: 'string', format: 'decimal', example: '12.10'),
         new OAT\Property(property: 'is_past_due', description: 'Whether the due date has passed with an amount still owed', type: 'boolean', example: false),
         new OAT\Property(property: 'items', description: 'Invoice lines', type: 'array', items: new OAT\Items(ref: '#/components/schemas/PurchaseInvoiceItem')),
     ],
@@ -241,7 +242,7 @@ class Invoice extends Model
      */
     public function totalInCompanyCurrency(): string
     {
-        return bcmul((string) $this->total, (string) $this->exchange_rate, 2);
+        return ExchangeRateService::round(bcmul((string) $this->total, (string) $this->exchange_rate, 10));
     }
 
     public function getStatusLabel(): string

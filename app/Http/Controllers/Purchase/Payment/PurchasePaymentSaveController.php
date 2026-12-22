@@ -14,12 +14,12 @@ class PurchasePaymentSaveController extends MainController
 {
     public function save(PurchasePaymentRequest $request, int $supplier, PurchaseService $purchaseService): RedirectResponse
     {
-        $supplier = Supplier::query()->where('company_id', $request->user()->company_id)->findOrFail($supplier);
+        $supplier = Supplier::withTrashed()->where('company_id', $request->user()->company_id)->findOrFail($supplier);
 
         $payment = $purchaseService->registerPayment($supplier, $request->paymentData());
         $firstInvoice = $payment->purchaseInvoices->first();
 
         return redirect()->route('purchase.show', $firstInvoice->purchase_id)
-            ->with(['status' => 'success', 'message' => __('Payment registered')]);
+            ->with(['status' => 'success', 'message' => __('Supplier payment registered')]);
     }
 }

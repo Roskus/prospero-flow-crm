@@ -10,7 +10,7 @@
         <span class="d-flex gap-2">
             @can('pay purchase')
                 @if($hasOpenInvoices)
-                    <a href="{{ route('purchase.payment.create', $supplier->id) }}" class="btn btn-success btn-sm"><i class="las la-money-bill-wave"></i> {{ __('Register payment') }}</a>
+                    <a href="{{ route('purchase.payment.create', $supplier->id) }}" class="btn btn-success btn-sm"><i class="las la-money-bill-wave"></i> {{ __('Register supplier payment') }}</a>
                 @endif
             @endcan
             @can('create purchase')

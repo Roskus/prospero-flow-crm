@@ -41,12 +41,13 @@ class PurchasePaymentCreateController extends PurchaseApiController
         responses: [
             new OAT\Response(response: 201, description: 'Payment registered', content: new OAT\JsonContent(properties: [new OAT\Property(property: 'payment', ref: '#/components/schemas/Transaction')])),
             new OAT\Response(response: 404, description: 'Supplier or invoice not found'),
+            new OAT\Response(response: 409, description: 'An invoice is a draft, cancelled or already paid'),
             new OAT\Response(response: 422, description: 'Validation failed'),
         ]
     )]
     public function create(ApiPurchasePaymentRequest $request, PurchaseService $purchaseService): JsonResponse
     {
-        $supplier = Supplier::query()->where('company_id', $request->user()->company_id)->find($request->integer('supplier_id'));
+        $supplier = Supplier::withTrashed()->where('company_id', $request->user()->company_id)->find($request->integer('supplier_id'));
 
         if ($supplier === null) {
             return response()->json(['message' => 'Supplier not found'], 404);

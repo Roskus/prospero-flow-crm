@@ -228,6 +228,43 @@ class PurchaseControllerTest extends TestCase
         $this->actingAs($accountant)->get(route('purchase.index'))->assertOk()->assertSee(url('/purchase'), false);
     }
 
+    #[Test]
+    public function the_list_ignores_a_malformed_date_and_keeps_a_zero_search(): void
+    {
+        $this->createOrder(['reference' => 'PO-0']);
+        $this->createOrder(['reference' => 'ABC']);
+
+        $this->get(route('purchase.index', ['from' => 'not-a-date']))->assertOk();
+        $this->get(route('purchase.index', ['search' => '0']))->assertOk()->assertSee('PO-0')->assertDontSee('ABC');
+    }
+
+    #[Test]
+    public function editing_an_order_keeps_its_deleted_branch_and_its_currency_without_rate(): void
+    {
+        Branch::factory()->forCompany($this->user->company)->create(['code' => 'NEW', 'name' => 'Open']);
+        $other = Branch::factory()->forCompany($this->user->company)->create(['code' => 'OLD', 'name' => 'Closed']);
+        $order = $this->createOrder(['branch_id' => $other->id, 'currency' => 'GBP']);
+        $other->delete();
+
+        $this->get(route('purchase.edit', $order->id))
+            ->assertOk()
+            ->assertSee('<option value="'.$other->id.'" selected', false)
+            ->assertSee('value="GBP"', false);
+
+        $this->post(route('purchase.update', $order->id), $this->orderData(['branch_id' => $other->id, 'currency' => 'GBP']))
+            ->assertSessionDoesntHaveErrors('branch_id');
+    }
+
+    #[Test]
+    public function a_cancelled_order_without_confirmed_invoices_can_still_be_deleted(): void
+    {
+        $order = $this->createOrder(['status' => Purchase::CANCELLED]);
+
+        $this->get(route('purchase.show', $order->id))
+            ->assertSee(route('purchase.delete', $order->id), false)
+            ->assertDontSee(route('purchase.cancel', $order->id), false);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>

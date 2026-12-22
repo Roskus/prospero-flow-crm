@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials._header', ['title' => __('Register payment').' · '.$supplier->name])
+@include('layouts.partials._header', ['title' => __('Register supplier payment').' · '.$supplier->name])
 
 <div class="card">
     <div class="card-body">
@@ -143,7 +143,7 @@
 
             <div class="mt-3">
                 <a href="{{ url()->previous() }}" class="btn btn-lg btn-outline-secondary">{{ __('Cancel') }}</a>
-                <button type="submit" class="btn btn-lg btn-success"><i class="las la-check"></i> {{ __('Register payment') }}</button>
+                <button type="submit" class="btn btn-lg btn-success"><i class="las la-check"></i> {{ __('Register supplier payment') }}</button>
             </div>
         </form>
         @endif
@@ -159,19 +159,22 @@
                 return;
             }
 
+            function cents(value) {
+                return Math.round((parseFloat(value || '0') || 0) * 100);
+            }
+
             function refresh() {
-                let total = 0;
-                let currency = '';
+                const totals = {};
                 table.querySelectorAll('tr[data-currency]').forEach((row) => {
                     const checked = row.querySelector('.pay-invoice').checked;
                     const amount = row.querySelector('.pay-amount');
                     amount.disabled = !checked;
                     if (checked) {
-                        total += parseFloat(amount.value || '0') || 0;
-                        currency = row.dataset.currency;
+                        totals[row.dataset.currency] = (totals[row.dataset.currency] || 0) + cents(amount.value);
                     }
                 });
-                document.getElementById('payment-total').textContent = (currency + ' ' + total.toFixed(2)).trim();
+                const parts = Object.entries(totals).map(([currency, total]) => currency + ' ' + (total / 100).toFixed(2));
+                document.getElementById('payment-total').textContent = parts.length ? parts.join(' + ') : '0.00';
             }
 
             table.addEventListener('input', refresh);

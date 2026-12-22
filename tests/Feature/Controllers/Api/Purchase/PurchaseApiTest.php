@@ -194,6 +194,29 @@ class PurchaseApiTest extends TestCase
     }
 
     #[Test]
+    public function an_amount_in_exponent_notation_is_a_validation_error(): void
+    {
+        $this->postJson('/api/purchase/invoice', [
+            'purchase_id' => $this->order()->id,
+            'supplier_invoice_number' => 'E-1',
+            'issue_date' => today()->toDateString(),
+            'items' => [['description' => 'Book', 'quantity' => '1e2', 'unit_cost' => 10]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('items.0.quantity');
+    }
+
+    #[Test]
+    public function paying_a_draft_invoice_is_a_conflict(): void
+    {
+        $draft = PurchaseInvoice::factory()->total(10)->create(['purchase_id' => $this->order()->id]);
+
+        $this->postJson('/api/purchase/payment', [
+            'supplier_id' => $this->supplier->id,
+            'invoices' => [['id' => $draft->id, 'amount' => 1]],
+            'payment_method' => Transaction::METHOD_CARD,
+        ])->assertStatus(409);
+    }
+
+    #[Test]
     public function a_user_without_purchase_permissions_is_forbidden(): void
     {
         $user = User::factory()->create(['company_id' => $this->user->company_id]);

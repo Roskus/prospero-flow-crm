@@ -52,7 +52,7 @@ Route::delete('/purchase/delete/{id}', [PurchaseDeleteController::class, 'delete
 
 Route::get('/purchase/product/search', [PurchaseProductSearchController::class, 'search'])
     ->name('purchase.product.search')
-    ->can('create purchase');
+    ->middleware('permission:create purchase|update purchase');
 
 Route::get('/purchase/invoice/create/{id}', [PurchaseInvoiceCreateController::class, 'create'])
     ->name('purchase.invoice.create')

@@ -131,19 +131,38 @@
             const currency = @js(strtoupper($purchase->currency));
             let nextIndex = {{ count($rows) }};
 
-            const number = (input) => parseFloat(input?.value || '0') || 0;
-            const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
+            /**
+             * Amounts are computed as the server does: exact decimals as scaled integers, truncated to the scale the
+             * server stores (quantity 3, cost 5, percentages 2 decimals) and rounded half away from zero to cents.
+             */
+            function scaled(input, decimals) {
+                const match = String(input?.value ?? '').trim().match(/^(\d*)(?:\.(\d*))?$/);
+                if (!match) {
+                    return 0n;
+                }
+                return BigInt((match[1] || '0') + (match[2] || '').padEnd(decimals, '0').slice(0, decimals));
+            }
+
+            function divideRounded(value, divisor) {
+                const quotient = value / divisor;
+                return (value % divisor) * 2n >= divisor ? quotient + 1n : quotient;
+            }
+
+            function cents(value) {
+                const text = value.toString().padStart(3, '0');
+                return text.slice(0, -2) + '.' + text.slice(-2);
+            }
 
             function recalculate() {
-                let total = 0;
+                let total = 0n;
                 body.querySelectorAll('tr.purchase-line').forEach((row) => {
-                    const gross = number(row.querySelector('.line-quantity')) * number(row.querySelector('.line-cost'));
-                    const subtotal = round(gross - gross * number(row.querySelector('.line-discount')) / 100);
-                    const lineTotal = round(subtotal + round(subtotal * number(row.querySelector('.line-tax')) / 100));
-                    row.querySelector('.line-total').textContent = lineTotal.toFixed(2);
+                    const gross = scaled(row.querySelector('.line-quantity'), 3) * scaled(row.querySelector('.line-cost'), 5);
+                    const subtotal = divideRounded(gross * (10000n - scaled(row.querySelector('.line-discount'), 2)), 10n ** 10n);
+                    const lineTotal = subtotal + divideRounded(subtotal * scaled(row.querySelector('.line-tax'), 2), 10000n);
+                    row.querySelector('.line-total').textContent = cents(lineTotal);
                     total += lineTotal;
                 });
-                document.getElementById('invoice-total').textContent = currency + ' ' + round(total).toFixed(2);
+                document.getElementById('invoice-total').textContent = currency + ' ' + cents(total);
             }
 
             function bindAutocomplete(row) {

@@ -116,11 +116,11 @@
 
 <section class="card mb-3" id="payments">
     <h2 class="card-header bg-transparent h5 fw-semibold mb-0">
-        <i class="las la-money-bill-wave"></i> {{ __('Payments') }}
+        <i class="las la-money-bill-wave"></i> {{ __('Supplier payments') }}
     </h2>
     <div class="card-body">
         @if($payments->isEmpty())
-            <p class="text-muted mb-0">{{ __('No payments yet') }}</p>
+            <p class="text-muted mb-0">{{ __('No supplier payments yet') }}</p>
         @else
             <div class="table-responsive">
                 <table class="table table-sm">
@@ -149,7 +149,7 @@
                                 <form method="POST" action="{{ route('purchase.payment.delete', ['id' => $payment->id, 'invoice' => $invoice->id]) }}" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('Delete payment') }}"
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ __('Delete supplier payment') }}"
                                             onclick="return confirm(@js(__('Deleting this payment also reopens the other invoices it paid. Continue?')))">
                                         <i class="las la-trash"></i>
                                     </button>
@@ -170,7 +170,7 @@
     @can('pay purchase')
         @if($invoice->isOpen())
             <a href="{{ route('purchase.payment.create', ['supplier' => $purchase->supplier_id, 'invoice' => $invoice->id]) }}" class="btn btn-lg btn-success">
-                <i class="las la-money-bill-wave"></i> {{ __('Register payment') }}
+                <i class="las la-money-bill-wave"></i> {{ __('Register supplier payment') }}
             </a>
         @endif
     @endcan

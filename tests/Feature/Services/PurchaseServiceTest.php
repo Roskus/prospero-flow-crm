@@ -395,6 +395,80 @@ class PurchaseServiceTest extends TestCase
         ], $purchase));
     }
 
+    #[Test]
+    public function changing_the_order_currency_refreshes_the_rate_of_its_drafts(): void
+    {
+        $this->company->currencyRates()->create(['currency' => 'USD', 'conversion_rate' => 1.1]);
+        $purchase = $this->saveOrder(['currency' => 'USD']);
+        $draft = $this->purchaseService->saveInvoice($purchase, [
+            'supplier_invoice_number' => 'D-1',
+            'issue_date' => today()->toDateString(),
+            'exchange_rate' => '0.5',
+            'items' => [['description' => 'Line', 'quantity' => 1, 'unit_cost' => 100]],
+        ]);
+
+        $this->purchaseService->saveOrder($this->company, [
+            'supplier_id' => $this->supplier->id,
+            'reference' => $purchase->reference,
+            'order_date' => today()->toDateString(),
+            'currency' => 'EUR',
+        ], $purchase);
+
+        $this->assertSame(0, bccomp('1', (string) $draft->fresh()->exchange_rate, 6));
+    }
+
+    #[Test]
+    public function an_order_cannot_move_to_a_supplier_that_already_has_one_of_its_invoice_numbers(): void
+    {
+        $other = Supplier::factory()->create(['company_id' => $this->company->id]);
+        $this->saveInvoice($this->saveOrder(['supplier_id' => $other->id]), '123');
+        $purchase = $this->saveOrder();
+        $this->saveInvoice($purchase, '123');
+
+        $this->expectValidationErrorOn('supplier_id', fn () => $this->purchaseService->saveOrder($this->company, [
+            'supplier_id' => $other->id,
+            'reference' => $purchase->reference,
+            'order_date' => today()->toDateString(),
+        ], $purchase));
+        $this->assertSame($this->supplier->id, $purchase->fresh()->supplier_id);
+    }
+
+    #[Test]
+    public function an_invoice_total_beyond_the_column_capacity_is_a_validation_error(): void
+    {
+        $purchase = $this->saveOrder();
+
+        $this->expectValidationErrorOn('items', fn () => $this->saveInvoice($purchase, 'BIG', [
+            ['description' => 'Line', 'quantity' => 1001, 'unit_cost' => '9999999999999'],
+        ]));
+        $this->assertSame(0, PurchaseInvoice::count());
+    }
+
+    #[Test]
+    public function a_new_draft_reopens_a_paid_order(): void
+    {
+        $purchase = $this->saveOrder();
+        $purchase->update(['status' => Purchase::PAID]);
+
+        $this->saveInvoice($purchase, 'NEW');
+
+        $this->assertSame(Purchase::OPEN, $purchase->fresh()->status);
+    }
+
+    #[Test]
+    public function an_exchange_rate_that_rounds_to_zero_is_rejected(): void
+    {
+        $this->company->currencyRates()->create(['currency' => 'USD', 'conversion_rate' => 1.1]);
+        $purchase = $this->saveOrder(['currency' => 'USD']);
+
+        $this->expectValidationErrorOn('exchange_rate', fn () => $this->purchaseService->saveInvoice($purchase, [
+            'supplier_invoice_number' => 'R-1',
+            'issue_date' => today()->toDateString(),
+            'exchange_rate' => '0.0000001',
+            'items' => [['description' => 'Line', 'quantity' => 1, 'unit_cost' => 100]],
+        ]));
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

@@ -20,7 +20,7 @@ class PurchasePaymentCreateController extends MainController
     public function create(Request $request, int $supplier): View
     {
         $company = $request->user()->company;
-        $supplier = Supplier::query()->where('company_id', $company->id)->findOrFail($supplier);
+        $supplier = Supplier::withTrashed()->where('company_id', $company->id)->findOrFail($supplier);
 
         $invoices = PurchaseInvoice::query()
             ->ofCompany($company->id)
@@ -45,7 +45,7 @@ class PurchasePaymentCreateController extends MainController
             'currency' => (string) ($invoices->firstWhere('id', $preselected[0] ?? null)?->purchase->currency ?? $invoices->first()?->purchase->currency ?? $company->currency),
             'accounts' => Account::query()->where('company_id', $company->id)->orderBy('account_name')->get(),
             'categories' => Category::query()->where('company_id', $company->id)->orderBy('name')->get(),
-            'currencies' => $company->usableCurrencies(),
+            'currencies' => $company->usableCurrencies($invoices->map(fn (PurchaseInvoice $invoice): string => $invoice->purchase->currency)->unique()->values()->all()),
         ]);
     }
 }

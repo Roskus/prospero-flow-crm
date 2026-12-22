@@ -56,7 +56,7 @@ class PurchaseService
             }
 
             $supplierId = (int) ($data['supplier_id'] ?? $purchase?->supplier_id);
-            $supplier = Supplier::query()->where('company_id', $company->id)->findOrFail($supplierId);
+            $supplier = Supplier::query()->where('company_id', $company->id)->lockForUpdate()->findOrFail($supplierId);
             $branchId = (int) ($data['branch_id'] ?? $purchase->branch_id ?? $this->defaultBranchId($company));
             $branch = Branch::query()->ofCompany($company->id)->findOrFail($branchId);
             $currency = strtoupper((string) (($data['currency'] ?? null) ?: ($purchase->currency ?? $company->currency)));
@@ -70,6 +70,13 @@ class PurchaseService
             }
 
             $this->ensureReference($company, $supplier->id, $reference, $purchase);
+
+            $changesSupplier = $purchase !== null && $supplier->id !== $purchase->supplier_id;
+            $changesCurrency = $purchase !== null && $currency !== strtoupper($purchase->currency);
+
+            if ($changesSupplier) {
+                $this->ensureInvoiceNumbersFree($purchase, $supplier);
+            }
 
             $purchase ??= new Purchase([
                 'company_id' => $company->id,
@@ -88,6 +95,11 @@ class PurchaseService
                 'notes' => $data['notes'] ?? null,
             ]);
             $purchase->save();
+
+            if ($changesCurrency) {
+                $purchase->invoices()->where('status', PurchaseInvoice::DRAFT)
+                    ->update(['exchange_rate' => $this->exchangeRate($company, $currency, null)]);
+            }
 
             return $purchase;
         });
@@ -156,6 +168,7 @@ class PurchaseService
                 }
             }
 
+            Supplier::withTrashed()->whereKey($purchase->supplier_id)->lockForUpdate()->first();
             $company = Company::withTrashed()->findOrFail($purchase->company_id);
             $number = trim((string) ($data['supplier_invoice_number'] ?? $invoice?->supplier_invoice_number));
             $issueDate = (string) ($data['issue_date'] ?? $invoice?->issue_date?->toDateString() ?? today()->toDateString());
@@ -178,6 +191,11 @@ class PurchaseService
                 'created_by' => Auth::id(),
             ]);
 
+            $total = $lines->reduce(fn (string $sum, array $line): string => bcadd($sum, $line['total'], 2), '0');
+            if (! self::fitsAmountColumn($total)) {
+                throw ValidationException::withMessages(['items' => __('The invoice total is too large')]);
+            }
+
             $invoice->fill([
                 'supplier_invoice_number' => $number,
                 'issue_date' => $issueDate,
@@ -185,7 +203,7 @@ class PurchaseService
                 'exchange_rate' => $this->exchangeRate($company, $purchase->currency, $data['exchange_rate'] ?? null),
                 'subtotal' => $lines->reduce(fn (string $sum, array $line): string => bcadd($sum, $line['subtotal'], 2), '0'),
                 'tax' => $lines->reduce(fn (string $sum, array $line): string => bcadd($sum, $line['tax_amount'], 2), '0'),
-                'total' => $lines->reduce(fn (string $sum, array $line): string => bcadd($sum, $line['total'], 2), '0'),
+                'total' => $total,
             ]);
 
             if (($data['attachment'] ?? null) instanceof UploadedFile) {
@@ -200,6 +218,7 @@ class PurchaseService
             $invoice->save();
             $invoice->items()->delete();
             $invoice->items()->createMany($lines->all());
+            $this->refreshOrderStatus($purchase);
 
             return $invoice->load('items');
         });
@@ -214,6 +233,7 @@ class PurchaseService
     public function confirmInvoice(PurchaseInvoice $invoice): PurchaseInvoice
     {
         return DB::transaction(function () use ($invoice): PurchaseInvoice {
+            $purchase = Purchase::query()->whereKey($invoice->purchase_id)->lockForUpdate()->firstOrFail();
             $invoice = PurchaseInvoice::query()->whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $invoice->isDraft()) {
@@ -223,8 +243,6 @@ class PurchaseService
             if (! $invoice->items()->exists()) {
                 throw ValidationException::withMessages(['invoice' => __('The invoice has no lines')]);
             }
-
-            $purchase = Purchase::query()->whereKey($invoice->purchase_id)->lockForUpdate()->firstOrFail();
 
             if ($purchase->isCancelled()) {
                 throw ValidationException::withMessages(['invoice' => __('A cancelled purchase order cannot receive invoices')]);
@@ -312,8 +330,7 @@ class PurchaseService
         return DB::transaction(function () use ($supplier, $data): Transaction {
             $settlements = collect($data['invoices'])
                 ->map(fn (array $row): array => ['id' => (int) $row['id'], 'amount' => ExchangeRateService::round((string) $row['amount'])])
-                ->filter(fn (array $row): bool => bccomp($row['amount'], '0', 2) !== 0)
-                ->values();
+                ->filter(fn (array $row): bool => bccomp($row['amount'], '0', 2) !== 0);
 
             if ($settlements->isEmpty()) {
                 throw ValidationException::withMessages(['invoices' => __('Choose at least one invoice to pay')]);
@@ -346,7 +363,7 @@ class PurchaseService
                 }
 
                 if (! $invoice->isOpen()) {
-                    throw ValidationException::withMessages([$field => __('Invoice :number cannot receive payments', ['number' => $invoice->supplier_invoice_number])]);
+                    throw ValidationException::withMessages(['invoice' => __('Invoice :number cannot receive payments', ['number' => $invoice->supplier_invoice_number])]);
                 }
 
                 if (bccomp($settlement['amount'], '0', 2) < 0) {
@@ -592,7 +609,7 @@ class PurchaseService
     }
 
     /**
-     * @param  Collection<int, array{id: int, amount: string}>  $settlements
+     * @param  Collection<int|string, array{id: int, amount: string}>  $settlements
      * @param  Collection<int, PurchaseInvoice>  $invoices
      */
     private function paymentAmount(Collection $settlements, Collection $invoices, string $currency, string $orderCurrency, string $exchangeRate): string
@@ -692,6 +709,41 @@ class PurchaseService
     }
 
     /**
+     * The active invoice numbers of the order must stay unique under the supplier it moves to.
+     *
+     * @throws ValidationException
+     */
+    private function ensureInvoiceNumbersFree(Purchase $purchase, Supplier $supplier): void
+    {
+        $numbers = $purchase->invoices()->where('status', '!=', PurchaseInvoice::CANCELLED)->pluck('supplier_invoice_number');
+
+        if ($numbers->isEmpty()) {
+            return;
+        }
+
+        $taken = PurchaseInvoice::query()
+            ->whereIn('supplier_invoice_number', $numbers)
+            ->where('status', '!=', PurchaseInvoice::CANCELLED)
+            ->where('purchase_id', '!=', $purchase->id)
+            ->whereHas('purchase', fn ($query) => $query
+                ->where('company_id', $purchase->company_id)
+                ->where('supplier_id', $supplier->id))
+            ->value('supplier_invoice_number');
+
+        if ($taken !== null) {
+            throw ValidationException::withMessages(['supplier_id' => __('The supplier already has an invoice with the number :number', ['number' => $taken])]);
+        }
+    }
+
+    /**
+     * Amounts of purchase invoices are stored as decimal(18,2): 16 integer digits.
+     */
+    private static function fitsAmountColumn(string $amount): bool
+    {
+        return bccomp($amount, '9999999999999999.99', 2) <= 0;
+    }
+
+    /**
      * @throws ValidationException
      */
     private function ensureWithoutConfirmedInvoices(Purchase $purchase): void
@@ -719,7 +771,13 @@ class PurchaseService
         }
 
         if ($rate !== null && $rate !== '') {
-            return bcadd((string) $rate, '0', 6);
+            $normalized = bcadd((string) $rate, '0', 6);
+
+            if (bccomp($normalized, '0', 6) <= 0) {
+                throw ValidationException::withMessages(['exchange_rate' => __('The exchange rate must be greater than zero')]);
+            }
+
+            return $normalized;
         }
 
         return $this->exchangeRateService->rate($company, $currency, 'exchange_rate');

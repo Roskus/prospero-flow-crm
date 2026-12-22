@@ -6,6 +6,7 @@ namespace App\Http\Requests\Purchase;
 
 use App\Helpers\CurrencyHelper;
 use App\Models\Transaction;
+use App\Rules\PlainDecimal;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -21,14 +22,15 @@ class PurchasePaymentRequest extends FormRequest
     }
 
     /**
-     * Only the ticked invoices of the form are paid.
+     * Only the ticked invoices of the form are paid. Rows keep their form position, so errors and old input go
+     * back to the row they came from.
      */
     protected function prepareForValidation(): void
     {
         $invoices = $this->input('invoices');
 
         if (is_array($invoices)) {
-            $this->merge(['invoices' => array_values(array_filter($invoices, fn ($row): bool => is_array($row) && ! empty($row['id'])))]);
+            $this->merge(['invoices' => array_filter($invoices, fn ($row): bool => is_array($row) && ! empty($row['id']))]);
         }
     }
 
@@ -40,12 +42,12 @@ class PurchasePaymentRequest extends FormRequest
         return [
             'invoices' => ['required', 'array', 'min:1', 'max:200'],
             'invoices.*.id' => ['required', 'integer', 'distinct'],
-            'invoices.*.amount' => ['required', 'numeric', 'gt:0', 'max:'.CurrencyHelper::MAX_AMOUNT],
+            'invoices.*.amount' => ['required', new PlainDecimal, 'numeric', 'gt:0', 'max:'.CurrencyHelper::MAX_AMOUNT],
             'payment_method' => ['required', 'string', Rule::in(array_keys(Transaction::PAYMENT_METHODS))],
             'bank_account_id' => ['nullable', 'integer'],
             'transaction_category_id' => ['nullable', 'integer'],
             'currency' => ['nullable', 'string', Rule::in(CurrencyHelper::codes())],
-            'exchange_rate' => ['nullable', 'numeric', 'gt:0', 'max:9999999999'],
+            'exchange_rate' => ['nullable', new PlainDecimal, 'numeric', 'gt:0', 'max:9999999999'],
             'payment_date' => ['nullable', 'date_format:Y-m-d'],
             'reference' => ['nullable', 'string', 'max:80'],
             'attachment' => ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png,webp'],

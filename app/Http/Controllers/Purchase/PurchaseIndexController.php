@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\Supplier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class PurchaseIndexController extends MainController
 {
@@ -24,10 +25,11 @@ class PurchaseIndexController extends MainController
             'supplier_id' => $request->integer('supplier_id') ?: null,
             'branch_id' => $branches->isNotEmpty() ? ($request->integer('branch_id') ?: null) : null,
             'status' => $request->string('status')->toString() ?: null,
-            'search' => $request->string('search')->trim()->toString() ?: null,
-            'from' => $request->date('from')?->toDateString(),
-            'to' => $request->date('to')?->toDateString(),
+            'search' => $request->string('search')->trim()->toString(),
+            'from' => self::dateFilter($request, 'from'),
+            'to' => self::dateFilter($request, 'to'),
         ];
+        $filters['search'] = $filters['search'] === '' ? null : $filters['search'];
 
         return view('purchase.index', [
             'purchases' => Purchase::searchByCompany($company->id, $filters)
@@ -38,5 +40,15 @@ class PurchaseIndexController extends MainController
             'suppliers' => Supplier::query()->where('company_id', $company->id)->orderBy('name')->get(['id', 'name']),
             'filters' => $filters,
         ]);
+    }
+
+    /**
+     * A Y-m-d date of the query string; anything else is ignored instead of failing the list.
+     */
+    private static function dateFilter(Request $request, string $key): ?string
+    {
+        $value = $request->string($key)->trim()->toString();
+
+        return Carbon::canBeCreatedFromFormat($value, 'Y-m-d') ? Carbon::createFromFormat('Y-m-d', $value)->toDateString() : null;
     }
 }

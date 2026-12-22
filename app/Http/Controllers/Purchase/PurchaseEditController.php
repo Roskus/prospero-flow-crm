@@ -18,7 +18,7 @@ class PurchaseEditController extends MainController
         abort_unless($purchase->isOpen(), 409, __('Only open purchase orders can be edited'));
 
         return view('purchase.purchase', [
-            ...PurchaseFormData::for($request->user()->company),
+            ...PurchaseFormData::for($request->user()->company, $purchase),
             'purchase' => $purchase,
         ]);
     }
