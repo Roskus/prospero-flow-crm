@@ -21,15 +21,17 @@ class PurchaseIndexController extends MainController
             ? Branch::query()->ofCompany($company->id)->withTrashed()->orderByDesc('is_main')->orderBy('code')->get()
             : collect();
 
+        $branchId = $request->integer('branch_id') ?: null;
+        $search = $request->string('search')->trim()->toString();
+
         $filters = [
             'supplier_id' => $request->integer('supplier_id') ?: null,
-            'branch_id' => $branches->isNotEmpty() ? ($request->integer('branch_id') ?: null) : null,
+            'branch_id' => $branches->isNotEmpty() ? $branchId : null,
             'status' => $request->string('status')->toString() ?: null,
-            'search' => $request->string('search')->trim()->toString(),
+            'search' => $search === '' ? null : $search,
             'from' => self::dateFilter($request, 'from'),
             'to' => self::dateFilter($request, 'to'),
         ];
-        $filters['search'] = $filters['search'] === '' ? null : $filters['search'];
 
         return view('purchase.index', [
             'purchases' => Purchase::searchByCompany($company->id, $filters)

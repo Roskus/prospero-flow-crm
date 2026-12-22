@@ -172,7 +172,10 @@ class PurchaseService
             $company = Company::withTrashed()->findOrFail($purchase->company_id);
             $number = trim((string) ($data['supplier_invoice_number'] ?? $invoice?->supplier_invoice_number));
             $issueDate = (string) ($data['issue_date'] ?? $invoice?->issue_date?->toDateString() ?? today()->toDateString());
-            $dueDate = array_key_exists('due_date', $data) ? ($data['due_date'] ?: null) : $invoice?->due_date?->toDateString();
+            $dueDate = $invoice?->due_date?->toDateString();
+            if (array_key_exists('due_date', $data)) {
+                $dueDate = $data['due_date'] ?: null;
+            }
 
             if ($number === '') {
                 throw ValidationException::withMessages(['supplier_invoice_number' => __('The supplier invoice number is required')]);
