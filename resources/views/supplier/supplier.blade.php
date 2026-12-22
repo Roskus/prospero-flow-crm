@@ -101,6 +101,10 @@
                         </div>
                     </div><!--./card-body-->
                 </div>
+
+                @can('read purchase')
+                    @include('supplier.partial._purchases', ['supplier' => $supplier, 'purchases' => $purchases])
+                @endcan
             @endif
         </div>
     </div>

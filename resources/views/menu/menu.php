@@ -34,6 +34,12 @@ return [
         'permissions' => ['read invoice'],
     ],
     [
+        'url' => url('/purchase'),
+        'title' => __('Purchases'),
+        'icon_class' => 'las la-shopping-basket',
+        'permissions' => ['read purchase'],
+    ],
+    [
         'url' => url('/product'),
         'title' => __('Products'),
         'icon_class' => 'las la-box',

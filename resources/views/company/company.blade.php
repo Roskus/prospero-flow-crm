@@ -177,6 +177,32 @@
 
     <div class="card mb-2">
         <div class="card-header">
+            <span class="card-title">{{ __('Purchases') }}</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="track_stock" value="0">
+                        <input type="checkbox" name="track_stock" id="track_stock" value="1" class="form-check-input" @checked(old('track_stock', $company->exists ? $company->track_stock : true))>
+                        <label for="track_stock" class="form-check-label">{{ __('Track stock') }}</label>
+                    </div>
+                    <small class="form-text text-muted">{{ __('Confirmed supplier invoices add their products to the stock and update the product cost') }}</small>
+                </div>
+                <div class="col-md-6 form-group">
+                    <div class="form-check form-switch">
+                        <input type="hidden" name="require_purchase_reference" value="0">
+                        <input type="checkbox" name="require_purchase_reference" id="require_purchase_reference" value="1" class="form-check-input" @checked(old('require_purchase_reference', $company->exists ? $company->require_purchase_reference : true))>
+                        <label for="require_purchase_reference" class="form-check-label">{{ __('Require purchase reference') }}</label>
+                    </div>
+                    <small class="form-text text-muted">{{ __('Purchase orders cannot be saved without the order reference of the supplier') }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-2">
+        <div class="card-header">
             <span class="card-title">{{ __('Dashboard') }}</span>
         </div>
         <div class="card-body">

@@ -224,6 +224,32 @@ class PermissionSeeder extends Seeder
                 'name' => 'create payment',
                 'guard_name' => 'web',
             ],
+            // Purchase
+            [
+                'roles' => ['SuperAdmin', 'CompanyAdmin', 'Accountant'],
+                'name' => 'create purchase',
+                'guard_name' => 'web',
+            ],
+            [
+                'roles' => ['SuperAdmin', 'CompanyAdmin', 'Accountant'],
+                'name' => 'read purchase',
+                'guard_name' => 'web',
+            ],
+            [
+                'roles' => ['SuperAdmin', 'CompanyAdmin', 'Accountant'],
+                'name' => 'update purchase',
+                'guard_name' => 'web',
+            ],
+            [
+                'roles' => ['SuperAdmin', 'CompanyAdmin', 'Accountant'],
+                'name' => 'delete purchase',
+                'guard_name' => 'web',
+            ],
+            [
+                'roles' => ['SuperAdmin', 'CompanyAdmin', 'Accountant'],
+                'name' => 'pay purchase',
+                'guard_name' => 'web',
+            ],
             // Company
             [
                 'roles' => ['SuperAdmin', 'MultiCompanyAdmin'], // MultiCompanyAdmin creates client companies within the quota

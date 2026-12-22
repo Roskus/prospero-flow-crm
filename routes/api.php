@@ -63,6 +63,19 @@ use App\Http\Controllers\Api\Product\ProductDeleteController;
 use App\Http\Controllers\Api\Product\ProductListController;
 use App\Http\Controllers\Api\Product\ProductReadController;
 use App\Http\Controllers\Api\Product\ProductUpdateController;
+use App\Http\Controllers\Api\Purchase\PurchaseCancelController;
+use App\Http\Controllers\Api\Purchase\PurchaseCreateController;
+use App\Http\Controllers\Api\Purchase\PurchaseDeleteController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceCancelController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceConfirmController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceCreateController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceDeleteController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceReadController;
+use App\Http\Controllers\Api\Purchase\PurchaseInvoiceUpdateController;
+use App\Http\Controllers\Api\Purchase\PurchaseListController;
+use App\Http\Controllers\Api\Purchase\PurchasePaymentCreateController;
+use App\Http\Controllers\Api\Purchase\PurchaseReadController;
+use App\Http\Controllers\Api\Purchase\PurchaseUpdateController;
 use App\Http\Controllers\Api\Supplier\SupplierCreateController;
 use App\Http\Controllers\Api\Supplier\SupplierDeleteController;
 use App\Http\Controllers\Api\Supplier\SupplierListController;
@@ -164,6 +177,21 @@ Route::middleware(['api'])->group(function () {
     Route::get('/order-item/{id}', [OrderItemReadController::class, 'read'])->middleware(['auth:api'])->can('read order');
     Route::put('/order-item/{id}', [OrderItemUpdateController::class, 'update'])->middleware(['auth:api'])->can('update order');
     Route::delete('/order-item/{id}', [OrderItemDeleteController::class, 'delete'])->middleware(['auth:api'])->can('delete order');
+
+    // Purchase
+    Route::get('/purchase', [PurchaseListController::class, 'index'])->middleware(['auth:api'])->can('read purchase');
+    Route::post('/purchase', [PurchaseCreateController::class, 'create'])->middleware(['auth:api'])->can('create purchase');
+    Route::get('/purchase/{id}', [PurchaseReadController::class, 'read'])->whereNumber('id')->middleware(['auth:api'])->can('read purchase');
+    Route::put('/purchase/{id}', [PurchaseUpdateController::class, 'update'])->whereNumber('id')->middleware(['auth:api'])->can('update purchase');
+    Route::delete('/purchase/{id}', [PurchaseDeleteController::class, 'delete'])->whereNumber('id')->middleware(['auth:api'])->can('delete purchase');
+    Route::post('/purchase/{id}/cancel', [PurchaseCancelController::class, 'cancel'])->whereNumber('id')->middleware(['auth:api'])->can('delete purchase');
+    Route::post('/purchase/invoice', [PurchaseInvoiceCreateController::class, 'create'])->middleware(['auth:api'])->can('create purchase');
+    Route::get('/purchase/invoice/{id}', [PurchaseInvoiceReadController::class, 'read'])->whereNumber('id')->middleware(['auth:api'])->can('read purchase');
+    Route::put('/purchase/invoice/{id}', [PurchaseInvoiceUpdateController::class, 'update'])->whereNumber('id')->middleware(['auth:api'])->can('update purchase');
+    Route::delete('/purchase/invoice/{id}', [PurchaseInvoiceDeleteController::class, 'delete'])->whereNumber('id')->middleware(['auth:api'])->can('delete purchase');
+    Route::post('/purchase/invoice/{id}/confirm', [PurchaseInvoiceConfirmController::class, 'confirm'])->whereNumber('id')->middleware(['auth:api'])->can('update purchase');
+    Route::post('/purchase/invoice/{id}/cancel', [PurchaseInvoiceCancelController::class, 'cancel'])->whereNumber('id')->middleware(['auth:api'])->can('delete purchase');
+    Route::post('/purchase/payment', [PurchasePaymentCreateController::class, 'create'])->middleware(['auth:api'])->can('pay purchase');
 
     // Ticket
     Route::get('/ticket', [TicketListController::class, 'index'])->middleware(['auth:api'])->can('read ticket');

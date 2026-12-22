@@ -7,17 +7,51 @@ namespace App\Observers;
 use App\Models\Bank\Account;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Transaction;
 use App\Services\ExchangeRateService;
 use App\Services\InvoiceService;
+use App\Services\PurchaseService;
 use Illuminate\Validation\ValidationException;
 
 class TransactionObserver
 {
+    /**
+     * Supplier invoices settled by transactions being force deleted, whose allocations the database removes with them.
+     *
+     * @var array<int, list<int>>
+     */
+    private static array $pendingPurchaseInvoiceIds = [];
+
     public function __construct(
         private ExchangeRateService $exchangeRateService,
         private InvoiceService $invoiceService,
+        private PurchaseService $purchaseService,
     ) {}
+
+    /**
+     * A payment that settles supplier invoices keeps the amounts it settled: correcting them means deleting the
+     * payment and registering it again.
+     *
+     * @throws ValidationException when the amount, currency, rate or supplier of a supplier payment changes
+     */
+    public function updating(Transaction $transaction): void
+    {
+        if (! $transaction->settlesPurchaseInvoices()) {
+            return;
+        }
+
+        $changed = bccomp((string) $transaction->getOriginal('amount'), (string) $transaction->amount, 5) !== 0
+            || bccomp((string) $transaction->getOriginal('exchange_rate'), (string) $transaction->exchange_rate, 6) !== 0
+            || strtoupper((string) $transaction->getOriginal('currency')) !== strtoupper((string) $transaction->currency)
+            || (int) $transaction->getOriginal('supplier_id') !== (int) $transaction->supplier_id;
+
+        if ($changed) {
+            throw ValidationException::withMessages([
+                'amount' => __('The amount, currency and supplier of a supplier payment cannot change; delete it and register it again'),
+            ]);
+        }
+    }
 
     /**
      * Transactions default to the currency of their account, or of the company, and keep the rate of the
@@ -64,16 +98,51 @@ class TransactionObserver
     public function deleted(Transaction $transaction): void
     {
         $this->refreshInvoices($transaction, [$transaction->invoice_id]);
+        $this->refreshPurchaseInvoices($transaction, $this->purchaseInvoiceIds($transaction));
     }
 
     public function restored(Transaction $transaction): void
     {
         $this->refreshInvoices($transaction, [$transaction->invoice_id]);
+        $this->refreshPurchaseInvoices($transaction, $this->purchaseInvoiceIds($transaction));
+    }
+
+    public function forceDeleting(Transaction $transaction): void
+    {
+        self::$pendingPurchaseInvoiceIds[spl_object_id($transaction)] = $this->purchaseInvoiceIds($transaction);
     }
 
     public function forceDeleted(Transaction $transaction): void
     {
         $this->refreshInvoices($transaction, [$transaction->invoice_id]);
+
+        $key = spl_object_id($transaction);
+        $this->refreshPurchaseInvoices($transaction, self::$pendingPurchaseInvoiceIds[$key] ?? []);
+        unset(self::$pendingPurchaseInvoiceIds[$key]);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function purchaseInvoiceIds(Transaction $transaction): array
+    {
+        return $transaction->purchaseInvoices()->pluck('purchase_invoice.id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    /**
+     * @param  list<int>  $purchaseInvoiceIds
+     */
+    private function refreshPurchaseInvoices(Transaction $transaction, array $purchaseInvoiceIds): void
+    {
+        if ($purchaseInvoiceIds === []) {
+            return;
+        }
+
+        PurchaseInvoice::query()
+            ->ofCompany((int) $transaction->company_id)
+            ->whereIn('id', $purchaseInvoiceIds)
+            ->get()
+            ->each(fn (PurchaseInvoice $invoice) => $this->purchaseService->refreshPaymentStatus($invoice));
     }
 
     /**
