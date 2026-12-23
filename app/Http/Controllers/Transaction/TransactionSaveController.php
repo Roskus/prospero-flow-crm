@@ -65,7 +65,7 @@ class TransactionSaveController extends MainController
             $transaction->updated_at = now();
         }
 
-        $transaction->save();
+        $transaction->saveOrFail();
 
         return redirect('accounting');
     }

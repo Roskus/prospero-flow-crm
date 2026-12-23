@@ -21,8 +21,15 @@ class PurchaseStockService
     ) {}
 
     /**
+     * Product cost is stored as decimal(18,5): 13 integer digits.
+     */
+    private const string MAX_PRODUCT_COST = '9999999999999.99999';
+
+    /**
      * Adds the quantity of each product line to its product stock and sets the product cost from the last line of
      * each product. A product currency without rate keeps its cost.
+     *
+     * @throws ValidationException when the converted cost of a product does not fit its column
      */
     public function add(Company $company, Purchase $purchase, PurchaseInvoice $invoice): void
     {
@@ -39,6 +46,13 @@ class PurchaseStockService
             $product->quantity = (int) $product->quantity + (int) floor((float) $quantity);
 
             $cost = $this->productCost($company, $purchase, $invoice, $product, $productLines->last());
+            if ($cost !== null && bccomp($cost, self::MAX_PRODUCT_COST, 5) > 0) {
+                throw ValidationException::withMessages(['invoice' => __('The cost of :product in :currency is too large; check the unit cost and the exchange rate', [
+                    'product' => $product->name,
+                    'currency' => strtoupper((string) ($product->currency ?: $company->currency)),
+                ])]);
+            }
+
             if ($cost !== null) {
                 $product->cost = (float) $cost;
             }

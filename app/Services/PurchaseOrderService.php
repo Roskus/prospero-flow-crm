@@ -25,7 +25,8 @@ class PurchaseOrderService
     ) {}
 
     /**
-     * Creates or updates a purchase order. Supplier and currency are fixed once an invoice has been confirmed.
+     * Creates or updates a purchase order. Supplier and currency are fixed once an invoice has been confirmed. An
+     * order keeps its supplier and branch when they are deleted; it cannot move to a deleted one.
      *
      * @param  array{branch_id?: int|string|null, supplier_id?: int|string|null, reference?: string|null, order_date?: string|null, currency?: string|null, estimated_goods_amount?: string|float|int|null, estimated_shipping_amount?: string|float|int|null, notes?: string|null}  $data
      *
@@ -38,11 +39,19 @@ class PurchaseOrderService
             $purchase = $purchase !== null ? $this->lockOpenOrder($company, $purchase) : null;
 
             $supplierId = (int) ($data['supplier_id'] ?? $purchase?->supplier_id);
-            $supplier = Supplier::query()->where('company_id', $company->id)->lockForUpdate()->findOrFail($supplierId);
+            $supplier = Supplier::query()
+                ->where('company_id', $company->id)
+                ->when($supplierId === $purchase?->supplier_id, fn ($query) => $query->withTrashed())
+                ->lockForUpdate()
+                ->findOrFail($supplierId);
             $branchId = (int) ($data['branch_id'] ?? $purchase->branch_id ?? $this->defaultBranchId($company));
-            $branch = Branch::query()->ofCompany($company->id)->findOrFail($branchId);
+            $branch = Branch::query()
+                ->ofCompany($company->id)
+                ->when($branchId === $purchase?->branch_id, fn ($query) => $query->withTrashed())
+                ->findOrFail($branchId);
             $currency = strtoupper((string) (($data['currency'] ?? null) ?: ($purchase->currency ?? $company->currency)));
-            $reference = trim((string) ($data['reference'] ?? '')) ?: null;
+            $reference = trim((string) ($data['reference'] ?? ''));
+            $reference = $reference === '' ? null : $reference;
 
             $this->exchangeRateService->rate($company, $currency);
 
@@ -122,22 +131,34 @@ class PurchaseOrderService
 
     /**
      * An order is paid when it has invoices that are not cancelled and every one of them is paid; open otherwise.
-     * A cancelled order keeps its status.
+     * A cancelled order keeps its status. The status is read once the current transaction is committed, so the
+     * last of two payments saved at the same time sees the invoices both of them paid.
      */
     public function refreshOrderStatus(Purchase $purchase): void
     {
-        if ($purchase->isCancelled()) {
-            return;
-        }
+        $purchaseId = $purchase->getKey();
 
-        $statuses = $purchase->invoices()->where('status', '!=', PurchaseInvoice::CANCELLED)->pluck('status');
-        $status = $statuses->isNotEmpty() && $statuses->every(fn (string $status): bool => $status === PurchaseInvoice::PAID)
-            ? Purchase::PAID
-            : Purchase::OPEN;
+        DB::afterCommit(fn () => $this->recalculateOrderStatus($purchaseId));
+    }
 
-        if ($purchase->status !== $status) {
-            $purchase->update(['status' => $status]);
-        }
+    private function recalculateOrderStatus(int $purchaseId): void
+    {
+        DB::transaction(function () use ($purchaseId): void {
+            $purchase = Purchase::query()->whereKey($purchaseId)->lockForUpdate()->first();
+
+            if ($purchase === null || $purchase->isCancelled()) {
+                return;
+            }
+
+            $statuses = $purchase->invoices()->where('status', '!=', PurchaseInvoice::CANCELLED)->pluck('status');
+            $status = $statuses->isNotEmpty() && $statuses->every(fn (string $status): bool => $status === PurchaseInvoice::PAID)
+                ? Purchase::PAID
+                : Purchase::OPEN;
+
+            if ($purchase->status !== $status) {
+                $purchase->update(['status' => $status]);
+            }
+        });
     }
 
     /**

@@ -40,7 +40,7 @@ class TransactionDeleteController
             return response()->json(['message' => 'Transaction not found'], 404);
         }
 
-        $transaction->delete();
+        $transaction->deleteOrFail();
 
         return response()->json(['message' => 'Transaction deleted'], 200);
     }

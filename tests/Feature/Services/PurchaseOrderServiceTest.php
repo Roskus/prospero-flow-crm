@@ -9,6 +9,7 @@ use App\Models\Purchase;
 use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Supplier;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 
 class PurchaseOrderServiceTest extends PurchaseServiceTestCase
@@ -168,5 +169,27 @@ class PurchaseOrderServiceTest extends PurchaseServiceTestCase
             'order_date' => today()->toDateString(),
         ], $purchase));
         $this->assertSame($this->supplier->id, $purchase->fresh()->supplier_id);
+    }
+
+    #[Test]
+    public function a_reference_of_zero_is_kept(): void
+    {
+        $this->assertSame('0', $this->saveOrder(['reference' => '0'])->reference);
+    }
+
+    #[Test]
+    public function the_order_status_is_read_once_the_change_is_committed(): void
+    {
+        $purchase = $this->saveOrder();
+        $invoice = PurchaseInvoice::factory()->total(10)->confirmed()->create(['purchase_id' => $purchase->id]);
+
+        DB::transaction(function () use ($purchase, $invoice): void {
+            $invoice->update(['status' => PurchaseInvoice::PAID, 'paid_amount' => '10']);
+            $this->orderService->refreshOrderStatus($purchase);
+
+            $this->assertSame(Purchase::OPEN, $purchase->fresh()->status);
+        });
+
+        $this->assertSame(Purchase::PAID, $purchase->fresh()->status);
     }
 }

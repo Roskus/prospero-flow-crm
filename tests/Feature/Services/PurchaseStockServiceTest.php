@@ -131,4 +131,23 @@ class PurchaseStockServiceTest extends PurchaseServiceTestCase
 
         $this->assertSame(0, (int) $product->fresh()->quantity);
     }
+
+    #[Test]
+    public function a_converted_cost_beyond_the_column_capacity_leaves_the_invoice_as_a_draft(): void
+    {
+        $this->company->update(['currency' => 'ARS']);
+        $this->company->currencyRates()->create(['currency' => 'USD', 'conversion_rate' => 1200]);
+        $product = $this->product(['quantity' => 3, 'cost' => 10, 'currency' => 'ARS']);
+        $invoice = $this->invoiceService->saveInvoice($this->saveOrder(['currency' => 'USD']), [
+            'supplier_invoice_number' => '1',
+            'exchange_rate' => 1200,
+            'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_cost' => '9000000000000']],
+        ]);
+
+        $this->expectValidationErrorOn('invoice', fn () => $this->invoiceService->confirmInvoice($invoice));
+
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertSame(3, (int) $product->fresh()->quantity);
+        $this->assertEquals(10, (float) $product->fresh()->cost);
+    }
 }

@@ -28,7 +28,6 @@
                         <th scope="col" style="width: 180px">{{ __('Amount to pay') }}</th>
                     </tr>
                     </thead>
-                    @php($row = 0)
                     @foreach($invoicesByOrder as $orderInvoices)
                         @php($order = $orderInvoices->first()->purchase)
                         <tbody>
@@ -42,7 +41,7 @@
                             @php($checked = in_array($invoice->id, old('invoices') ? collect(old('invoices'))->pluck('id')->map(fn ($id) => (int) $id)->all() : $preselected, true))
                             <tr data-currency="{{ strtoupper($order->currency) }}">
                                 <td>
-                                    <input type="checkbox" name="invoices[{{ $row }}][id]" value="{{ $invoice->id }}" id="pay_{{ $invoice->id }}" class="form-check-input pay-invoice" @checked($checked)>
+                                    <input type="checkbox" name="invoices[{{ $invoice->id }}][id]" value="{{ $invoice->id }}" id="pay_{{ $invoice->id }}" class="form-check-input pay-invoice" @checked($checked)>
                                 </td>
                                 <td>
                                     <label for="pay_{{ $invoice->id }}">{{ $invoice->supplier_invoice_number }}</label>
@@ -54,14 +53,13 @@
                                 <td class="text-end text-nowrap">{{ \App\Helpers\CurrencyHelper::formatIn((string) $invoice->total, $order->currency) }}</td>
                                 <td class="text-end text-nowrap">{{ \App\Helpers\CurrencyHelper::formatIn($invoice->balance(), $order->currency) }}</td>
                                 <td>
-                                    <input type="number" name="invoices[{{ $row }}][amount]" step="0.01" min="0.01" max="{{ $invoice->balance() }}"
-                                           value="{{ old('invoices.'.$row.'.amount', $invoice->balance()) }}"
+                                    <input type="number" name="invoices[{{ $invoice->id }}][amount]" step="0.01" min="0.01" max="{{ $invoice->balance() }}"
+                                           value="{{ old('invoices.'.$invoice->id.'.amount', $invoice->balance()) }}"
                                            aria-label="{{ __('Amount to pay') }} {{ $invoice->supplier_invoice_number }}"
-                                           class="form-control form-control-sm pay-amount @error('invoices.'.$row.'.amount') is-invalid @enderror">
-                                    @error('invoices.'.$row.'.amount') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                           class="form-control form-control-sm pay-amount @error('invoices.'.$invoice->id.'.amount') is-invalid @enderror">
+                                    @error('invoices.'.$invoice->id.'.amount') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </td>
                             </tr>
-                            @php($row++)
                         @endforeach
                         </tbody>
                     @endforeach

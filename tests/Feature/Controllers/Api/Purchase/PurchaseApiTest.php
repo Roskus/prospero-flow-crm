@@ -11,7 +11,9 @@ use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Supplier;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\PurchaseInvoiceService;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCase;
 
 class PurchaseApiTest extends TestCase
@@ -194,6 +196,48 @@ class PurchaseApiTest extends TestCase
     }
 
     #[Test]
+    public function a_supplier_payment_status_change_rolls_back_when_its_invoices_cannot_be_refreshed(): void
+    {
+        [$invoice, $payment] = $this->paidInvoice();
+        $this->failInvoiceRefresh();
+
+        $this->putJson('/api/transaction/'.$payment->id, [
+            'issue_date' => $payment->issue_date->toDateString(),
+            'name' => $payment->name,
+            'type' => Transaction::EXPENSE,
+            'amount' => 10,
+            'status' => Transaction::PENDING,
+        ])->assertServerError();
+
+        $this->assertSame(Transaction::PAID, $payment->fresh()->status);
+        $this->assertSame(PurchaseInvoice::PAID, $invoice->fresh()->status);
+    }
+
+    #[Test]
+    public function a_supplier_payment_deletion_rolls_back_when_its_invoices_cannot_be_refreshed(): void
+    {
+        [$invoice, $payment] = $this->paidInvoice();
+        $this->failInvoiceRefresh();
+
+        $this->deleteJson('/api/transaction/'.$payment->id)->assertServerError();
+
+        $this->assertNotSoftDeleted($payment);
+        $this->assertSame(PurchaseInvoice::PAID, $invoice->fresh()->status);
+    }
+
+    #[Test]
+    public function a_supplier_payment_deleted_from_the_accounting_screen_rolls_back_when_its_invoices_cannot_be_refreshed(): void
+    {
+        [$invoice, $payment] = $this->paidInvoice();
+        $this->failInvoiceRefresh();
+
+        $this->actingAs($this->user)->delete('/transaction/delete/'.$payment->id)->assertServerError();
+
+        $this->assertNotSoftDeleted($payment);
+        $this->assertSame(PurchaseInvoice::PAID, $invoice->fresh()->status);
+    }
+
+    #[Test]
     public function an_amount_in_exponent_notation_is_a_validation_error(): void
     {
         $this->postJson('/api/purchase/invoice', [
@@ -222,6 +266,29 @@ class PurchaseApiTest extends TestCase
         $user = User::factory()->create(['company_id' => $this->user->company_id]);
 
         $this->actingAs($user, 'api')->getJson('/api/purchase')->assertForbidden();
+    }
+
+    /**
+     * @return array{PurchaseInvoice, Transaction}
+     */
+    private function paidInvoice(): array
+    {
+        $invoice = PurchaseInvoice::factory()->total(10)->confirmed()->create(['purchase_id' => $this->order()->id]);
+        $this->postJson('/api/purchase/payment', [
+            'supplier_id' => $this->supplier->id,
+            'invoices' => [['id' => $invoice->id, 'amount' => 10]],
+            'payment_method' => Transaction::METHOD_CARD,
+        ])->assertCreated();
+        $this->assertSame(PurchaseInvoice::PAID, $invoice->fresh()->status);
+
+        return [$invoice, Transaction::query()->sole()];
+    }
+
+    private function failInvoiceRefresh(): void
+    {
+        $this->mock(PurchaseInvoiceService::class)
+            ->shouldReceive('refreshPaymentStatus')
+            ->andThrow(new RuntimeException('Lock wait timeout exceeded'));
     }
 
     /**

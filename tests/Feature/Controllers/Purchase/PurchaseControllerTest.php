@@ -239,7 +239,7 @@ class PurchaseControllerTest extends TestCase
     }
 
     #[Test]
-    public function editing_an_order_keeps_its_deleted_branch_and_its_currency_without_rate(): void
+    public function the_edit_form_keeps_the_deleted_branch_and_the_currency_without_rate_of_the_order(): void
     {
         Branch::factory()->forCompany($this->user->company)->create(['code' => 'NEW', 'name' => 'Open']);
         $other = Branch::factory()->forCompany($this->user->company)->create(['code' => 'OLD', 'name' => 'Closed']);
@@ -250,9 +250,38 @@ class PurchaseControllerTest extends TestCase
             ->assertOk()
             ->assertSee('<option value="'.$other->id.'" selected', false)
             ->assertSee('value="GBP"', false);
+    }
 
-        $this->post(route('purchase.update', $order->id), $this->orderData(['branch_id' => $other->id, 'currency' => 'GBP']))
-            ->assertSessionDoesntHaveErrors('branch_id');
+    #[Test]
+    public function an_order_keeps_its_deleted_supplier_and_branch_when_it_is_edited(): void
+    {
+        Branch::factory()->forCompany($this->user->company)->create(['code' => 'NEW', 'name' => 'Open']);
+        $closed = Branch::factory()->forCompany($this->user->company)->create(['code' => 'OLD', 'name' => 'Closed']);
+        $order = $this->createOrder(['branch_id' => $closed->id, 'currency' => 'EUR']);
+        $closed->delete();
+        $this->supplier->delete();
+
+        $this->post(route('purchase.update', $order->id), $this->orderData(['branch_id' => $closed->id, 'notes' => 'Second delivery']))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('purchase.show', $order->id));
+
+        $order->refresh();
+        $this->assertSame('Second delivery', $order->notes);
+        $this->assertSame($closed->id, $order->branch_id);
+        $this->assertSame($this->supplier->id, $order->supplier_id);
+    }
+
+    #[Test]
+    public function an_order_cannot_move_to_a_deleted_supplier(): void
+    {
+        $order = $this->createOrder(['currency' => 'EUR']);
+        $deleted = Supplier::factory()->create(['company_id' => $this->user->company_id]);
+        $deleted->delete();
+
+        $this->post(route('purchase.update', $order->id), $this->orderData(['supplier_id' => $deleted->id]))
+            ->assertSessionHasErrors('supplier_id');
+
+        $this->assertSame($this->supplier->id, $order->fresh()->supplier_id);
     }
 
     #[Test]

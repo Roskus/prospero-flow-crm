@@ -258,7 +258,11 @@ class PurchaseInvoiceService
                 throw ValidationException::withMessages(['items.'.$index.'.product_id' => __('The product does not belong to the company')]);
             }
 
-            $description = trim((string) ($item['description'] ?? '')) ?: (string) ($product->name ?? '');
+            $description = trim((string) ($item['description'] ?? ''));
+            if ($description === '') {
+                $description = (string) ($product->name ?? '');
+            }
+
             if ($description === '') {
                 throw ValidationException::withMessages(['items.'.$index.'.description' => __('Choose a product or write a description')]);
             }
@@ -319,11 +323,19 @@ class PurchaseInvoiceService
 
     /**
      * Stores the invoice file on the private disk; the replaced file is deleted once the change is committed.
+     *
+     * @throws ValidationException when the file cannot be written, so the invoice keeps its current file
      */
     private function storeAttachment(PurchaseInvoice $invoice, UploadedFile $file, int $companyId): void
     {
+        $path = $file->store('purchases/'.$companyId, self::ATTACHMENT_DISK);
+
+        if ($path === false) {
+            throw ValidationException::withMessages(['attachment' => __('The file could not be stored, try again')]);
+        }
+
         $previous = $invoice->attachment;
-        $invoice->attachment = $file->store('purchases/'.$companyId, self::ATTACHMENT_DISK);
+        $invoice->attachment = $path;
 
         if ($previous !== null) {
             DB::afterCommit(fn () => Storage::disk(self::ATTACHMENT_DISK)->delete($previous));

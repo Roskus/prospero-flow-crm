@@ -172,6 +172,24 @@ class PurchasePaymentControllerTest extends TestCase
         $this->assertSame('25', session()->getOldInput('invoices.1.amount'));
     }
 
+    #[Test]
+    public function the_form_restores_each_amount_to_its_invoice_when_the_list_changes(): void
+    {
+        $first = $this->invoice($this->first, '50');
+        $second = $this->invoice($this->second, '100');
+        $first->update(['status' => PurchaseInvoice::PAID, 'paid_amount' => '50']);
+
+        $response = $this->withSession(['_old_input' => ['invoices' => [
+            $first->id => ['id' => $first->id, 'amount' => '50'],
+            $second->id => ['id' => $second->id, 'amount' => '25'],
+        ]]])->get(route('purchase.payment.create', $this->supplier->id));
+
+        $response->assertOk()
+            ->assertSee('name="invoices['.$second->id.'][amount]"', false)
+            ->assertSee('value="25"', false)
+            ->assertDontSee('name="invoices['.$first->id.'][amount]"', false);
+    }
+
     private function invoice(Purchase $purchase, string $total, ?string $number = null): PurchaseInvoice
     {
         return PurchaseInvoice::factory()->total($total)->confirmed()->create([

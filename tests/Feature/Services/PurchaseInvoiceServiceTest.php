@@ -9,6 +9,10 @@ use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Supplier;
+use App\Services\PurchaseInvoiceService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Mockery;
 use PHPUnit\Framework\Attributes\Test;
 
 class PurchaseInvoiceServiceTest extends PurchaseServiceTestCase
@@ -164,5 +168,35 @@ class PurchaseInvoiceServiceTest extends PurchaseServiceTestCase
             'exchange_rate' => '0.0000001',
             'items' => [['description' => 'Line', 'quantity' => 1, 'unit_cost' => 100]],
         ]));
+    }
+
+    #[Test]
+    public function a_file_that_cannot_be_stored_keeps_the_current_file(): void
+    {
+        Storage::fake(PurchaseInvoiceService::ATTACHMENT_DISK);
+        Storage::disk(PurchaseInvoiceService::ATTACHMENT_DISK)->put('purchases/current.pdf', 'pdf');
+        $invoice = $this->saveInvoice($this->saveOrder(), 'F-1');
+        $invoice->update(['attachment' => 'purchases/current.pdf']);
+        $file = Mockery::mock(UploadedFile::class);
+        $file->shouldReceive('store')->andReturn(false);
+
+        $this->expectValidationErrorOn('attachment', fn () => $this->invoiceService->saveInvoice($invoice->purchase, [
+            'supplier_invoice_number' => 'F-2',
+            'issue_date' => today()->toDateString(),
+            'items' => [['description' => 'Line', 'quantity' => 1, 'unit_cost' => 100]],
+            'attachment' => $file,
+        ], $invoice));
+
+        $this->assertSame('F-1', $invoice->fresh()->supplier_invoice_number);
+        $this->assertSame('purchases/current.pdf', $invoice->fresh()->attachment);
+        Storage::disk(PurchaseInvoiceService::ATTACHMENT_DISK)->assertExists('purchases/current.pdf');
+    }
+
+    #[Test]
+    public function a_line_description_of_zero_is_kept(): void
+    {
+        $invoice = $this->saveInvoice($this->saveOrder(), 'Z-1', [['description' => '0', 'quantity' => 1, 'unit_cost' => 5]]);
+
+        $this->assertSame('0', $invoice->items->first()->description);
     }
 }
