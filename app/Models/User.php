@@ -181,6 +181,16 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Minutes of inactivity before the screen locks, taken from the user's own company so switching company keeps it.
+     */
+    public function inactivityLockMinutes(): int
+    {
+        $ownCompany = $this->hasMultiCompanyAccess() ? $this->defaultCompany : $this->company;
+
+        return (int) ($ownCompany?->inactivity_lock_time ?? config('session.inactivity_lock_time', 20));
+    }
+
+    /**
      * The default company is answered in memory, so single company users never query the pivot.
      */
     public function canAccessCompany(int $companyId): bool

@@ -172,17 +172,50 @@
 <script src="/asset/js/Notification.js?v={{ config('app.version') }}"></script>
 @auth
 <script>
-    let inactivityInterval;
-    let lockTimeMin = {{ Auth::user()->company?->inactivity_lock_time ?? config('session.inactivity_lock_time', 20) }};
-    const inactivityTime =  lockTimeMin * 60 * 1000;
+    (function () {
+        const inactivityTime = {{ Auth::user()->inactivityLockMinutes() }} * 60 * 1000;
+        const storageKey = 'prosperoflow.lastActivity';
+        let lastActivity = Date.now();
 
-    $(document).on('mousemove keydown', function() {
-        clearTimeout(inactivityInterval);
-        inactivityInterval = setTimeout(function() {
-            // Show lock screen on inactivity
-            window.location.href = '/lock';
-        }, inactivityTime);
-    });
+        function readSharedActivity() {
+            try {
+                return parseInt(localStorage.getItem(storageKey), 10) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function markActivity() {
+            const now = Date.now();
+            if (now - lastActivity < 1000) {
+                return;
+            }
+            lastActivity = now;
+            try {
+                localStorage.setItem(storageKey, String(now));
+            } catch (e) {}
+        }
+
+        function checkInactivity() {
+            const latest = Math.max(lastActivity, readSharedActivity());
+            const idle = Date.now() - latest;
+            if (idle >= inactivityTime) {
+                window.location.href = '/lock?reason=inactivity&idle=' + Math.round(idle / 1000);
+            }
+        }
+
+        lastActivity = 0;
+        markActivity();
+        ['mousemove', 'mousedown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach(function (eventName) {
+            document.addEventListener(eventName, markActivity, { passive: true, capture: true });
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                checkInactivity();
+            }
+        });
+        setInterval(checkInactivity, 30 * 1000);
+    })();
 </script>
 @endauth
 @stack('scripts')
