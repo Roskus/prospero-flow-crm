@@ -34,6 +34,13 @@
         </a>
     </li>
     @endcan
+    @can('read purchase')
+    <li>
+        <a href="{{ url('/purchase') }}" class="nav-link fs-6 @if(Request::is('purchase*')) active @endif">
+            <i class="las la-shopping-basket"></i> {{ __('Purchases') }}
+        </a>
+    </li>
+    @endcan
     @can('read product')
     <li>
         <a href="{{ url('/product') }}" class="nav-link fs-6 @if(Request::path() == 'product') active @endif">

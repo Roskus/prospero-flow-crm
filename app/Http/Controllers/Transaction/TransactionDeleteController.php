@@ -19,7 +19,7 @@ class TransactionDeleteController
         $transaction = Transaction::where('company_id', Auth::user()->company_id)->find($id);
 
         if ($transaction) {
-            $transaction->delete();
+            $transaction->deleteOrFail();
         }
 
         return redirect()->back();

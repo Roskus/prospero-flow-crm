@@ -45,7 +45,7 @@ class TransactionUpdateController
             return response()->json(['message' => 'Transaction not found'], 404);
         }
 
-        $transaction->update($request->validated());
+        $transaction->fill($request->validated())->saveOrFail();
 
         return response()->json(['transaction' => $transaction], 200);
     }

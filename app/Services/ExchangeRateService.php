@@ -38,6 +38,31 @@ class ExchangeRateService
     }
 
     /**
+     * Rate of a document in the currency: 1 for the company currency, the rate typed in the document when there is
+     * one, or the rate configured for the company.
+     *
+     * @throws ValidationException when the typed rate is not above zero or the company has no rate for the currency
+     */
+    public function resolveRate(Company $company, string $currency, string|float|int|null $rate): string
+    {
+        if (strtoupper($currency) === strtoupper((string) $company->currency)) {
+            return '1.000000';
+        }
+
+        if ($rate !== null && $rate !== '') {
+            $normalized = bcadd((string) $rate, '0', 6);
+
+            if (bccomp($normalized, '0', 6) <= 0) {
+                throw ValidationException::withMessages(['exchange_rate' => __('The exchange rate must be greater than zero')]);
+            }
+
+            return $normalized;
+        }
+
+        return $this->rate($company, $currency, 'exchange_rate');
+    }
+
+    /**
      * Converts an amount between two currencies of the company, rounded to 2 decimals.
      *
      * @throws ValidationException when the company has no rate for one of the currencies

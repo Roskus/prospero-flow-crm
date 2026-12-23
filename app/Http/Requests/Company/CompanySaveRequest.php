@@ -58,6 +58,8 @@ class CompanySaveRequest extends FormRequest
             'personal_days_per_year' => 'nullable|integer|min:0',
             'weekly_hours_full_time' => 'nullable|numeric|min:0',
             'dashboard_calendar_view' => 'nullable|in:'.Company::CALENDAR_VIEW_MONTH.','.Company::CALENDAR_VIEW_WEEK,
+            'track_stock' => 'sometimes|boolean',
+            'require_purchase_reference' => 'sometimes|boolean',
             // FIX for CWE-434 (Unrestricted Upload) + CWE-79 (Stored XSS)
             // - Explicit MIME type allow-list (jpg, jpeg, png, webp, svg)
             // - Maximum file size of 2MB

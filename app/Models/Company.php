@@ -71,6 +71,8 @@ class Company extends Model
         'latitude',
         'longitude',
         'currency',
+        'track_stock',
+        'require_purchase_reference',
         'website',
         'updated_at',
         'status',
@@ -89,6 +91,27 @@ class Company extends Model
     ];
 
     protected $with = ['country'];
+
+    /**
+     * Same defaults as the columns, so a company just created knows them without being reloaded.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'track_stock' => true,
+        'require_purchase_reference' => true,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'track_stock' => 'boolean',
+            'require_purchase_reference' => 'boolean',
+        ];
+    }
 
     /**
      * @param  'active'|'deleted'|'all'|null  $filter  Active companies by default

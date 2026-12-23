@@ -386,4 +386,36 @@ class CompanySaveControllerTest extends TestCase
         $response->assertSessionHasErrors('street');
         $this->assertNotSame(Str::repeat('a', 81), $company->fresh()->street);
     }
+
+    #[Test]
+    public function the_purchase_settings_are_on_by_default_and_can_be_turned_off(): void
+    {
+        $company = Company::factory()->create();
+        $this->assertTrue($company->fresh()->track_stock);
+        $this->assertTrue($company->fresh()->require_purchase_reference);
+
+        $response = $this->post('/company/save', [
+            'id' => $company->id,
+            'name' => $company->name,
+            'currency' => 'EUR',
+            'track_stock' => '0',
+            'require_purchase_reference' => '0',
+        ]);
+
+        $response->assertRedirect('/company');
+        $company->refresh();
+        $this->assertFalse($company->track_stock);
+        $this->assertFalse($company->require_purchase_reference);
+    }
+
+    #[Test]
+    public function saving_without_the_purchase_settings_keeps_them(): void
+    {
+        $company = Company::factory()->create(['track_stock' => false]);
+
+        $this->post('/company/save', ['id' => $company->id, 'name' => $company->name, 'currency' => 'EUR'])->assertRedirect('/company');
+
+        $this->assertFalse($company->fresh()->track_stock);
+        $this->assertTrue($company->fresh()->require_purchase_reference);
+    }
 }

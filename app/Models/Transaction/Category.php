@@ -17,6 +17,8 @@ class Category extends Model
 
     public const string SALES = 'Sales';
 
+    public const string PURCHASES = 'Purchases';
+
     protected $table = 'transaction_category';
 
     protected $fillable = [

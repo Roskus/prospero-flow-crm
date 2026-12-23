@@ -16,6 +16,9 @@ class SupplierUpdateController extends MainController
     {
         $data['countries'] = Country::orderBy('name')->get();
         $data['supplier'] = Supplier::where('company_id', Auth::user()->company_id)->findOrFail($id);
+        $data['purchases'] = Auth::user()->can('read purchase')
+            ? $data['supplier']->purchases()->with('invoices')->orderByDesc('order_date')->orderByDesc('id')->limit(20)->get()
+            : collect();
 
         return view('supplier.supplier', $data);
     }

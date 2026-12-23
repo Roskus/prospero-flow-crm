@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Bank\Account as BankAccount;
+use App\Models\Purchase\Invoice as PurchaseInvoice;
 use App\Models\Transaction\Category;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OpenApi\Attributes as OAT;
 
@@ -22,17 +24,17 @@ use OpenApi\Attributes as OAT;
         new OAT\Property(property: 'due_date', description: 'Due date', type: 'string', format: 'date', example: '2025-02-15'),
         new OAT\Property(property: 'payment_date', description: 'Payment date', type: 'string', format: 'date', example: '2025-01-20'),
         new OAT\Property(property: 'name', description: 'Transaction name', type: 'string', example: 'Invoice #123'),
-        new OAT\Property(property: 'type', description: 'Transaction type', type: 'string', enum: ['income', 'expense'], example: 'income'),
+        new OAT\Property(property: 'type', description: 'Transaction type', type: 'string', example: 'income', enum: ['income', 'expense']),
         new OAT\Property(property: 'transaction_category_id', description: 'Transaction category ID', type: 'integer', example: 1),
         new OAT\Property(property: 'bank_account_id', description: 'Bank account ID', type: 'integer', example: 1),
         new OAT\Property(property: 'bank_card_id', description: 'Bank card ID', type: 'integer', example: 1),
         new OAT\Property(property: 'amount', description: 'Transaction amount', type: 'number', format: 'float', example: 999.75),
         new OAT\Property(property: 'currency', description: 'Currency of the amount; defaults to the account currency, or the company currency without account', type: 'string', example: 'EUR'),
         new OAT\Property(property: 'exchange_rate', description: 'Units of the company currency per unit of the transaction currency', type: 'string', example: '1.000000'),
-        new OAT\Property(property: 'payment_method', description: 'Payment method', type: 'string', enum: ['cash', 'card', 'transfer', 'stripe', 'paypal', 'mercadopago', 'bizum', 'other'], example: 'transfer'),
-        new OAT\Property(property: 'invoice_id', description: 'Invoice paid by this transaction', type: 'integer', example: 1, readOnly: true),
-        new OAT\Property(property: 'invoice_amount', description: 'Amount settled in the invoice currency', type: 'number', format: 'float', example: 50.0, readOnly: true),
-        new OAT\Property(property: 'status', description: 'Transaction status', type: 'string', enum: ['pending', 'paid', 'overdue'], example: 'pending'),
+        new OAT\Property(property: 'payment_method', description: 'Payment method', type: 'string', example: 'transfer', enum: ['cash', 'card', 'transfer', 'stripe', 'paypal', 'mercadopago', 'bizum', 'other']),
+        new OAT\Property(property: 'invoice_id', description: 'Invoice paid by this transaction', type: 'integer', readOnly: true, example: 1),
+        new OAT\Property(property: 'invoice_amount', description: 'Amount settled in the invoice currency', type: 'number', format: 'float', readOnly: true, example: 50.0),
+        new OAT\Property(property: 'status', description: 'Transaction status', type: 'string', example: 'pending', enum: ['pending', 'paid', 'overdue']),
         new OAT\Property(property: 'reference', description: 'Reference number', type: 'string', example: 'INV-2025-001'),
         new OAT\Property(property: 'customer_id', description: 'Customer ID', type: 'integer', example: 1),
         new OAT\Property(property: 'supplier_id', description: 'Supplier ID', type: 'integer', example: 1),
@@ -158,6 +160,23 @@ class Transaction extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    /**
+     * Supplier invoices this payment settles, with the amount settled in each one.
+     *
+     * @return BelongsToMany<PurchaseInvoice, $this>
+     */
+    public function purchaseInvoices(): BelongsToMany
+    {
+        return $this->belongsToMany(PurchaseInvoice::class, 'purchase_payment', 'transaction_id', 'purchase_invoice_id')
+            ->withPivot('amount')
+            ->withTimestamps();
+    }
+
+    public function settlesPurchaseInvoices(): bool
+    {
+        return $this->exists && $this->purchaseInvoices()->exists();
     }
 
     /**

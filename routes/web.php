@@ -138,6 +138,9 @@ require __DIR__.'/module/campaign.php';
 // Supplier
 require __DIR__.'/module/supplier.php';
 
+// Purchase
+require __DIR__.'/module/purchase.php';
+
 // Ticket
 require __DIR__.'/module/ticket.php';
 
