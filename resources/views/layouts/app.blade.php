@@ -172,17 +172,64 @@
 <script src="/asset/js/Notification.js?v={{ config('app.version') }}"></script>
 @auth
 <script>
-    let inactivityInterval;
-    let lockTimeMin = {{ Auth::user()->company?->inactivity_lock_time ?? config('session.inactivity_lock_time', 20) }};
-    const inactivityTime =  lockTimeMin * 60 * 1000;
+    (function () {
+        const inactivityTime = {{ Auth::user()->inactivityLockMinutes() }} * 60 * 1000;
+        const storageKey = 'prosperoflow.lastActivity.{{ Auth::id() }}';
+        let lastActivity = 0;
+        let locking = false;
 
-    $(document).on('mousemove keydown', function() {
-        clearTimeout(inactivityInterval);
-        inactivityInterval = setTimeout(function() {
-            // Show lock screen on inactivity
-            window.location.href = '/lock';
-        }, inactivityTime);
-    });
+        function readSharedActivity() {
+            try {
+                return parseInt(localStorage.getItem(storageKey), 10) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveActivity(time) {
+            lastActivity = time;
+            try {
+                localStorage.setItem(storageKey, String(time));
+            } catch (e) {}
+        }
+
+        function checkInactivity() {
+            const now = Date.now();
+            const latest = Math.max(lastActivity, readSharedActivity());
+            // The clock moved backwards: count the idle time from now on
+            if (latest > now) {
+                saveActivity(now);
+            }
+            const idle = Math.max(0, now - latest);
+            locking = idle >= inactivityTime;
+            if (locking) {
+                window.location.href = '/lock?reason=inactivity&idle=' + Math.round(idle / 1000);
+            }
+        }
+
+        function markActivity() {
+            const now = Date.now();
+            if (locking || (now >= lastActivity && now - lastActivity < 1000)) {
+                return;
+            }
+            checkInactivity();
+            if (!locking) {
+                saveActivity(now);
+            }
+        }
+
+        // Loading a page is activity: checking the stored time here would lock again right after unlocking
+        saveActivity(Date.now());
+        ['mousemove', 'mousedown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach(function (eventName) {
+            document.addEventListener(eventName, markActivity, { passive: true, capture: true });
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                checkInactivity();
+            }
+        });
+        setInterval(checkInactivity, 30 * 1000);
+    })();
 </script>
 @endauth
 @stack('scripts')
