@@ -174,8 +174,9 @@
 <script>
     (function () {
         const inactivityTime = {{ Auth::user()->inactivityLockMinutes() }} * 60 * 1000;
-        const storageKey = 'prosperoflow.lastActivity';
-        let lastActivity = Date.now();
+        const storageKey = 'prosperoflow.lastActivity.{{ Auth::id() }}';
+        let lastActivity = 0;
+        let locking = false;
 
         function readSharedActivity() {
             try {
@@ -185,27 +186,40 @@
             }
         }
 
-        function markActivity() {
-            const now = Date.now();
-            if (now - lastActivity < 1000) {
-                return;
-            }
-            lastActivity = now;
+        function saveActivity(time) {
+            lastActivity = time;
             try {
-                localStorage.setItem(storageKey, String(now));
+                localStorage.setItem(storageKey, String(time));
             } catch (e) {}
         }
 
         function checkInactivity() {
+            const now = Date.now();
             const latest = Math.max(lastActivity, readSharedActivity());
-            const idle = Date.now() - latest;
-            if (idle >= inactivityTime) {
+            // The clock moved backwards: count the idle time from now on
+            if (latest > now) {
+                saveActivity(now);
+            }
+            const idle = Math.max(0, now - latest);
+            locking = idle >= inactivityTime;
+            if (locking) {
                 window.location.href = '/lock?reason=inactivity&idle=' + Math.round(idle / 1000);
             }
         }
 
-        lastActivity = 0;
-        markActivity();
+        function markActivity() {
+            const now = Date.now();
+            if (locking || (now >= lastActivity && now - lastActivity < 1000)) {
+                return;
+            }
+            checkInactivity();
+            if (!locking) {
+                saveActivity(now);
+            }
+        }
+
+        // Loading a page is activity: checking the stored time here would lock again right after unlocking
+        saveActivity(Date.now());
         ['mousemove', 'mousedown', 'keydown', 'wheel', 'scroll', 'touchstart'].forEach(function (eventName) {
             document.addEventListener(eventName, markActivity, { passive: true, capture: true });
         });

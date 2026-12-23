@@ -24,15 +24,19 @@ class UnlockController extends Controller
         if (Hash::check($request->password, $user->password)) {
             // Si la contraseña es correcta, autentica al usuario de nuevo.
             Auth::login($user);
+            $wasLocked = (bool) session('locked', false);
             $lockedAt = session('locked_at');
-            Log::channel('security')->info('screen unlocked', [
-                'event' => 'screen_unlocked',
-                'locked_seconds' => $lockedAt !== null ? now()->getTimestamp() - (int) $lockedAt : null,
-                'user_id' => $user->id,
-                'ip' => $request->ip(),
-            ]);
             session(['locked' => false]);
             session()->forget('locked_at');
+
+            if ($wasLocked) {
+                rescue(fn () => Log::channel('security')->info('screen unlocked', [
+                    'event' => 'screen_unlocked',
+                    'locked_seconds' => $lockedAt !== null ? now()->getTimestamp() - (int) $lockedAt : null,
+                    'user_id' => $user->id,
+                    'ip' => $request->ip(),
+                ]));
+            }
 
             return redirect('/');
         } else {

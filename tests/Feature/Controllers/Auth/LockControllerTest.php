@@ -83,4 +83,27 @@ class LockControllerTest extends TestCase
         $this->assertFalse(session('locked'));
         $this->assertNull(session('locked_at'));
     }
+
+    #[Test]
+    public function an_unwritable_security_log_does_not_prevent_locking_or_unlocking(): void
+    {
+        $this->user->forceFill(['password' => Hash::make('secret-password')])->save();
+        config(['logging.channels.security.path' => '/dev/null/security.log']);
+        Log::forgetChannel('security');
+
+        $this->get('/lock')->assertOk()->assertSessionHas('locked', true);
+        $this->post('/unlock', ['password' => 'secret-password'])->assertRedirect('/');
+
+        $this->assertFalse(session('locked'));
+        $this->assertNull(session('locked_at'));
+    }
+
+    #[Test]
+    public function an_unlock_without_a_previous_lock_is_not_audited(): void
+    {
+        $this->user->forceFill(['password' => Hash::make('secret-password')])->save();
+        Log::shouldReceive('channel')->with('security')->never();
+
+        $this->post('/unlock', ['password' => 'secret-password'])->assertRedirect('/');
+    }
 }

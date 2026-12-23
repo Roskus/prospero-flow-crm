@@ -56,6 +56,6 @@ class UserInactivityLockTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('const inactivityTime = 60 * 60 * 1000;', false);
-        $response->assertSee('prosperoflow.lastActivity', false);
+        $response->assertSee("'prosperoflow.lastActivity.{$this->user->id}'", false);
     }
 }

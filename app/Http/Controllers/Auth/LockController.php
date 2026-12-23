@@ -12,6 +12,7 @@ class LockController extends Controller
 {
     /**
      * Show locking screen, auditing the lock the first time it happens so reloading the lock page does not repeat it.
+     * A log that cannot be written does not prevent the lock.
      */
     public function index(Request $request)
     {
@@ -22,7 +23,9 @@ class LockController extends Controller
         if (! session('locked', false)) {
             $user = $request->user();
 
-            Log::channel('security')->info('screen locked', [
+            session(['locked' => true, 'locked_at' => now()->getTimestamp()]);
+
+            rescue(fn () => Log::channel('security')->info('screen locked', [
                 'event' => 'screen_locked',
                 'reason' => $request->query('reason') === 'inactivity' ? 'inactivity' : 'manual',
                 'idle_seconds' => $request->filled('idle') ? (int) $request->query('idle') : null,
@@ -33,9 +36,7 @@ class LockController extends Controller
                 'ip' => $request->ip(),
                 'user_agent' => $request->userAgent(),
                 'referer' => $request->headers->get('referer'),
-            ]);
-
-            session(['locked' => true, 'locked_at' => now()->getTimestamp()]);
+            ]));
         }
 
         return view('auth.lock');
